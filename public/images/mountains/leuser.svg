@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient: Deep tropical dawn into golden sunlight -->
+    <linearGradient id="skyGrad_leuser" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="45%" stop-color="#047857" />
+      <stop offset="75%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+
+    <!-- Sun Glow Gradient -->
+    <radialGradient id="sunGrad_leuser" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fef08a" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Distant Peak Ridge (Puncak Loser 3404m) -->
+    <linearGradient id="peakGrad_leuser" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <!-- Mid Rainforest Ridge -->
+    <linearGradient id="midRainforestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+
+    <!-- Close Canopy Ridge -->
+    <linearGradient id="closeCanopyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="100%" stop-color="#021c15" />
+    </linearGradient>
+
+    <!-- Mist Band Gradient -->
+    <linearGradient id="mistGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Card Badge Gradient -->
+    <linearGradient id="badgeGrad_leuser" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#021c15" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0.96" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky Canvas -->
+  <rect width="800" height="480" fill="url(#skyGrad_leuser)" />
+
+  <!-- Tropical Sunrise Sun -->
+  <circle cx="560" cy="180" r="140" fill="url(#sunGrad_leuser)" />
+  <circle cx="560" cy="180" r="48" fill="#fffbeb" opacity="0.9" />
+
+  <!-- Distant High Altitude Cloud Formations -->
+  <ellipse cx="260" cy="160" rx="180" ry="24" fill="#ffffff" opacity="0.18" />
+  <ellipse cx="640" cy="190" rx="220" ry="20" fill="#ffffff" opacity="0.15" />
+
+  <!-- Deepest Mountain Massif: Puncak Loser (3.404 mdpl) & Puncak Leuser -->
+  <polygon points="120,480 320,170 380,210 460,140 520,200 640,160 800,480" fill="url(#peakGrad_leuser)" opacity="0.9" />
+
+  <!-- High Alpine Ridge Rocky Facets -->
+  <polygon points="460,140 500,220 460,260 410,210" fill="#334155" opacity="0.6" />
+  <polygon points="320,170 360,240 310,270 280,220" fill="#334155" opacity="0.5" />
+
+  <!-- Mist Layer Over Alas Valley -->
+  <rect x="0" y="240" width="800" height="50" fill="url(#mistGrad)" />
+
+  <!-- Mid Ridge: Dense Mossy Cloud Forest (2.000 - 2.800 mdpl) -->
+  <polygon points="-40,480 60,310 180,270 290,320 420,260 550,300 680,250 840,480" fill="url(#midRainforestGrad)" />
+
+  <!-- Rainforest Canopy Texture Silhouettes -->
+  <g fill="#065f46" opacity="0.7">
+    <circle cx="120" cy="315" r="14" />
+    <circle cx="140" cy="308" r="18" />
+    <circle cx="165" cy="312" r="16" />
+    <circle cx="270" cy="322" r="16" />
+    <circle cx="295" cy="315" r="20" />
+    <circle cx="320" cy="320" r="15" />
+    <circle cx="530" cy="305" r="18" />
+    <circle cx="560" cy="298" r="22" />
+    <circle cx="590" cy="306" r="16" />
+    <circle cx="660" cy="256" r="16" />
+    <circle cx="685" cy="248" r="20" />
+  </g>
+
+  <!-- Foreground Primary Forest Ridge & Giant Trees (Jalur Kedah) -->
+  <polygon points="-50,480 40,400 160,370 280,410 440,360 610,390 730,350 850,480" fill="url(#closeCanopyGrad)" />
+
+  <!-- Foreground Tree Trunks & Wild Canopy (Dipterocarpaceae & Pinus Merkusi) -->
+  <g fill="#021c15">
+    <rect x="70" y="360" width="6" height="120" />
+    <circle cx="73" cy="355" r="24" />
+    <circle cx="60" cy="345" r="18" />
+    <circle cx="86" cy="348" r="20" />
+
+    <rect x="220" y="380" width="7" height="100" />
+    <circle cx="223" cy="375" r="28" />
+    <circle cx="205" cy="365" r="20" />
+    <circle cx="240" cy="368" r="22" />
+
+    <rect x="670" y="370" width="8" height="110" />
+    <circle cx="674" cy="360" r="32" />
+    <circle cx="650" cy="348" r="22" />
+    <circle cx="698" cy="352" r="24" />
+  </g>
+
+  <!-- Ground mist -->
+  <ellipse cx="400" cy="460" rx="420" ry="40" fill="#ffffff" opacity="0.08" />
+
+  <!-- Info Overlay Badge -->
+  <g transform="translate(32, 32)">
+    <rect width="320" height="96" rx="16" fill="url(#badgeGrad_leuser)" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.4" />
+    <text x="20" y="34" fill="#34d399" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="2">TAMAN NASIONAL GUNUNG LEUSER</text>
+    <text x="20" y="62" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" letter-spacing="0.5">GUNUNG LEUSER</text>
+    <text x="20" y="84" fill="#a7f3d0" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">3.404 mdpl · Gayo Lues, Aceh (UNESCO)</text>
+  </g>
+
+  <!-- Expedition Indicator Pill -->
+  <g transform="translate(600, 32)">
+    <rect width="168" height="34" rx="10" fill="#021c15" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1" />
+    <text x="84" y="22" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="1">EKSPEDISI 10-14 HARI</text>
+  </g>
+</svg>

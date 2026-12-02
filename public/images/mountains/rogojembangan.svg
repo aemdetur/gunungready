@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky_rogo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="40%" stop-color="#047857" />
+      <stop offset="75%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#a7f3d0" />
+    </linearGradient>
+    <radialGradient id="sun_rogo" cx="48%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.9" />
+      <stop offset="60%" stop-color="#fef08a" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mountFar_rogo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="70%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#042f2e" />
+    </linearGradient>
+    <linearGradient id="mountMid_rogo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065f46" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+    <linearGradient id="forest_rogo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#011b13" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#sky_rogo)" />
+  <circle cx="480" cy="190" r="100" fill="url(#sun_rogo)" />
+
+  <!-- Far Mountain Peaks (Rogojembangan Serayu Range) -->
+  <polygon points="120,480 340,160 560,480" fill="url(#mountFar_rogo)" opacity="0.9" />
+  <polygon points="320,480 470,140 680,480" fill="url(#mountFar_rogo)" />
+  <polygon points="460,480 620,190 790,480" fill="url(#mountFar_rogo)" opacity="0.8" />
+
+  <!-- Mid Ridge & Mossy Forest Slopes -->
+  <path d="M0,480 L0,320 Q180,260 380,290 T800,310 L800,480 Z" fill="url(#mountMid_rogo)" opacity="0.85" />
+  <path d="M0,480 L0,360 Q260,310 520,350 T800,330 L800,480 Z" fill="url(#forest_rogo)" />
+
+  <!-- Mist and Clouds Layer -->
+  <ellipse cx="380" cy="300" rx="260" ry="25" fill="#ecfdf5" opacity="0.25" />
+  <ellipse cx="580" cy="340" rx="220" ry="20" fill="#ecfdf5" opacity="0.2" />
+
+  <!-- Foreground Alpine Trees -->
+  <polygon points="80,480 100,390 120,480" fill="#022c22" />
+  <polygon points="110,480 135,370 160,480" fill="#011b13" />
+  <polygon points="150,480 170,400 190,480" fill="#022c22" />
+  <polygon points="640,480 665,380 690,480" fill="#011b13" />
+  <polygon points="680,480 705,360 730,480" fill="#022c22" />
+  <polygon points="720,480 745,395 770,480" fill="#011b13" />
+
+  <!-- Badge / Text Overlay -->
+  <rect x="24" y="24" width="230" height="42" rx="10" fill="#022c22" fill-opacity="0.85" stroke="#10b981" stroke-width="1.5" />
+  <text x="36" y="44" fill="#6ee7b7" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="900" letter-spacing="1.5">GUNUNG ROGOJEMBANGAN</text>
+  <text x="36" y="58" fill="#d1fae5" font-family="monospace" font-size="10">2.177 MDPL · PEKALONGAN</text>
+</svg>

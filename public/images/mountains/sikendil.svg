@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient: Deep Indigo Dawn to Warm Amber Sunrise -->
+    <linearGradient id="skyGrad_sikendil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="45%" stop-color="#4338ca" />
+      <stop offset="75%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+
+    <!-- Solar Radiant Disc -->
+    <radialGradient id="sunGrad_sikendil" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fef08a" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Sindoro Iconic Volcano Cone in the Back -->
+    <linearGradient id="sindoroGrad_sikendil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="60%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#09090b" />
+    </linearGradient>
+
+    <!-- Sikendil Ridge & Tea Terraces -->
+    <linearGradient id="sikendilRidge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#052e16" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="480" fill="url(#skyGrad_sikendil)" />
+
+  <!-- Morning Sun Rising behind the mountain ridge -->
+  <circle cx="280" cy="170" r="150" fill="url(#sunGrad_sikendil)" />
+  <circle cx="280" cy="170" r="36" fill="#fffbeb" opacity="0.95" />
+
+  <!-- Majestic Mount Sindoro Cone towering in background -->
+  <polygon points="530,90 280,380 780,380" fill="url(#sindoroGrad_sikendil)" opacity="0.92" />
+  <!-- Sindoro Crater & Ridge detail -->
+  <polygon points="530,90 480,240 530,220 580,250" fill="#4338ca" opacity="0.3" />
+
+  <!-- Morning Valley Mist (Sibajag Canyon) -->
+  <path d="M-20,320 Q200,280 400,310 T820,300 L820,390 L-20,390 Z" fill="#fed7aa" opacity="0.35" />
+
+  <!-- Mid Ridge - Sikendil Summit Puncak -->
+  <path d="M-40,480 L120,240 L260,210 L440,290 L640,360 L840,480 Z" fill="url(#sikendilRidge)" />
+
+  <!-- Tea Terrace Layer -->
+  <path d="M-20,380 Q160,330 360,350 T760,370 L820,480 L-20,480 Z" fill="#166534" />
+  <path d="M60,420 Q260,380 480,400 T820,410 L820,480 L0,480 Z" fill="#14532d" />
+
+  <!-- Pine / Cypress Accents on Sikendil Crest -->
+  <g fill="#022c22" opacity="0.9">
+    <polygon points="230,240 242,175 254,240" />
+    <polygon points="250,230 260,170 270,230" />
+    <polygon points="268,235 278,185 288,235" />
+    <polygon points="170,290 180,230 190,290" />
+    <polygon points="190,280 200,220 210,280" />
+  </g>
+
+  <!-- Atmospheric Light Beams -->
+  <polygon points="280,170 100,480 220,480" fill="#ffffff" opacity="0.12" />
+  <polygon points="280,170 380,480 490,480" fill="#ffffff" opacity="0.08" />
+</svg>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient: Deep Forest Twilight to Dawn Gold -->
+    <linearGradient id="skyGrad_wilis" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="35%" stop-color="#047857" />
+      <stop offset="70%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+
+    <!-- Sun Glow Gradient -->
+    <radialGradient id="sunGrad_wilis" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#fde047" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Wilis Distant Massive Ridge (Trogati Peak) -->
+    <linearGradient id="trogatiGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="60%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+
+    <!-- Limas Peak and Mid Ridges -->
+    <linearGradient id="limasGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065f46" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+
+    <!-- Mossy Forest Foreground -->
+    <linearGradient id="foreForestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#021c14" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="800" height="480" fill="url(#skyGrad_wilis)" />
+
+  <!-- Morning Sun Rising over East Java Valleys -->
+  <circle cx="340" cy="180" r="160" fill="url(#sunGrad_wilis)" />
+  <circle cx="340" cy="180" r="40" fill="#fffbeb" opacity="0.95" />
+
+  <!-- Distant High Atmospheric Cirrus -->
+  <path d="M-40,210 Q140,165 340,195 T720,175 T840,210 L840,300 L-40,300 Z" fill="#fef08a" opacity="0.25" />
+
+  <!-- Puncak Trogati / Wilis Highest Ridge (2.563 mdpl) -->
+  <polygon points="560,110 320,340 790,340" fill="url(#trogatiGrad)" opacity="0.95" />
+  <path d="M-50,380 L180,220 L350,165 L560,110 L760,250 L850,380 Z" fill="url(#trogatiGrad)" opacity="0.85" />
+
+  <!-- Puncak Limas & Secondary Ridges (2.184 mdpl) -->
+  <polygon points="210,190 40,370 380,370" fill="url(#limasGrad)" opacity="0.9" />
+  <path d="M-40,420 Q180,260 410,290 T840,310 L840,480 L-40,480 Z" fill="url(#limasGrad)" />
+
+  <!-- Valley Sea of Clouds & Mountain Waterfall Mist -->
+  <path d="M-20,330 Q160,295 380,320 T780,315 L820,380 L-20,380 Z" fill="#ffffff" opacity="0.4" />
+  <path d="M20,345 Q220,320 460,335 T840,340 L840,395 L20,395 Z" fill="#fef08a" opacity="0.3" />
+
+  <!-- Ancient Mossy Forest Slopes (Pegunungan Wilis) -->
+  <path d="M-30,480 Q190,340 430,365 T830,370 L830,480 L-30,480 Z" fill="url(#foreForestGrad)" />
+
+  <!-- Wild Alpine Jungle & Moss Trees Canopy Silhouette -->
+  <g fill="#011b13" opacity="0.95">
+    <!-- Tall Mountain Trees Left -->
+    <polygon points="70,480 82,360 95,480" />
+    <circle cx="82" cy="355" r="28" fill="#022c22" />
+    <circle cx="95" cy="370" r="22" fill="#011b13" />
+
+    <polygon points="120,480 130,375 142,480" />
+    <circle cx="130" cy="370" r="24" fill="#022c22" />
+
+    <polygon points="160,480 172,390 185,480" />
+    <polygon points="220,480 232,410 245,480" />
+
+    <!-- Mountain Trees Right -->
+    <polygon points="660,480 672,370 685,480" />
+    <circle cx="672" cy="365" r="26" fill="#022c22" />
+    <circle cx="658" cy="380" r="20" fill="#011b13" />
+
+    <polygon points="710,480 722,380 735,480" />
+    <polygon points="745,480 756,395 768,480" />
+  </g>
+
+  <!-- High Elevation Ferns and Forest Floor -->
+  <g fill="#047857" opacity="0.6">
+    <ellipse cx="280" cy="450" rx="45" ry="12" />
+    <ellipse cx="520" cy="445" rx="55" ry="14" />
+  </g>
+</svg>

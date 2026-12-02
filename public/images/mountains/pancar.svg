@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient: Fresh Crisp Morning over Sentul -->
+    <linearGradient id="skyGrad_pancar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="45%" stop-color="#0d9488" />
+      <stop offset="85%" stop-color="#84cc16" />
+      <stop offset="100%" stop-color="#bef264" />
+    </linearGradient>
+
+    <!-- Morning Sun Glow -->
+    <radialGradient id="sunGrad_pancar" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#a3e635" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="hillGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+
+    <linearGradient id="hillGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+
+    <linearGradient id="pineTrunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#451a03" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="480" fill="url(#skyGrad_pancar)" />
+
+  <!-- Sun -->
+  <circle cx="280" cy="160" r="130" fill="url(#sunGrad_pancar)" />
+  <circle cx="280" cy="160" r="40" fill="#fef08a" opacity="0.95" />
+
+  <!-- Morning Low Mist over Sentul Valleys -->
+  <path d="M-20,230 Q180,190 380,225 T780,210 L820,480 L-20,480 Z" fill="rgba(255, 255, 255, 0.22)" />
+
+  <!-- Distant Background Ridge: Gunung Salak & Gede silhouetted afar -->
+  <polygon points="620,160 520,320 740,320" fill="#064e3b" opacity="0.5" />
+
+  <!-- Main Gunung Pancar Hill Dome (800 mdpl) -->
+  <path d="M-40,400 Q160,220 400,210 Q640,220 840,400 L840,480 L-40,480 Z" fill="url(#hillGrad1)" />
+
+  <!-- Secondary Rolling Ridge with Hot Spring Vapors -->
+  <path d="M40,480 Q240,310 500,320 Q700,330 840,480 Z" fill="url(#hillGrad2)" opacity="0.9" />
+
+  <!-- Geothermal Hot Spring Steam (Kawah Merah Giri Tirta) -->
+  <path d="M230,340 Q220,280 240,230 Q255,180 245,130" stroke="#fef08a" stroke-width="4" stroke-linecap="round" opacity="0.5" fill="none" />
+  <path d="M250,335 Q265,270 250,220 Q240,170 260,120" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.6" fill="none" />
+
+  <!-- Iconic Tall Sentul Pine Forest Columns (Pinus Merkusii) -->
+  <g fill="url(#pineTrunkGrad)">
+    <rect x="75" y="160" width="10" height="320" rx="3" />
+    <rect x="135" y="140" width="12" height="340" rx="3" />
+    <rect x="195" y="190" width="9" height="290" rx="2" />
+    <rect x="580" y="170" width="11" height="310" rx="3" />
+    <rect x="640" y="130" width="13" height="350" rx="4" />
+    <rect x="710" y="180" width="10" height="300" rx="3" />
+  </g>
+
+  <!-- Pine Canopies / Branches -->
+  <g fill="#052e16" opacity="0.95">
+    <!-- Tree 1 -->
+    <polygon points="80,130 50,210 110,210" />
+    <polygon points="80,170 45,260 115,260" />
+    <!-- Tree 2 -->
+    <polygon points="141,100 100,190 182,190" />
+    <polygon points="141,150 90,250 192,250" />
+    <polygon points="141,200 85,310 197,310" />
+    <!-- Tree 3 -->
+    <polygon points="199,150 170,230 228,230" />
+    <polygon points="199,190 160,280 238,280" />
+    <!-- Tree 4 -->
+    <polygon points="585,130 550,210 620,210" />
+    <polygon points="585,170 540,270 630,270" />
+    <!-- Tree 5 -->
+    <polygon points="646,90 600,180 692,180" />
+    <polygon points="646,140 590,240 702,240" />
+    <polygon points="646,190 580,300 712,300" />
+    <!-- Tree 6 -->
+    <polygon points="715,140 680,220 750,220" />
+    <polygon points="715,180 670,270 760,270" />
+  </g>
+
+  <!-- Foreground Camp & Trekking Ridge -->
+  <path d="M-20,480 Q200,410 400,420 T820,410 L820,480 Z" fill="#02140e" />
+
+  <!-- Title Watermark Badge in SVG -->
+  <g transform="translate(40, 410)" opacity="0.95">
+    <rect width="260" height="42" rx="8" fill="#020617" opacity="0.8" />
+    <text x="14" y="26" fill="#34d399" font-family="sans-serif" font-weight="bold" font-size="14">GUNUNG PANCAR SENTUL</text>
+    <text x="212" y="26" fill="#facc15" font-family="sans-serif" font-weight="bold" font-size="12">800 M</text>
+  </g>
+</svg>

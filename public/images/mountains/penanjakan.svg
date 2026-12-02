@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky: Golden Dawn to Deep Twilight -->
+    <linearGradient id="sky_penan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="30%" stop-color="#4c1d95" />
+      <stop offset="60%" stop-color="#c2410c" />
+      <stop offset="85%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#fde047" />
+    </linearGradient>
+
+    <!-- Brilliant Sunrise Sun -->
+    <radialGradient id="sun_penan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fef08a" stop-opacity="0.8" />
+      <stop offset="80%" stop-color="#f97316" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Caldron & Volcanic Silhouettes -->
+    <linearGradient id="semeru_sil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18181b" />
+      <stop offset="100%" stop-color="#27272a" />
+    </linearGradient>
+    <linearGradient id="batok_sil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="100%" stop-color="#18181b" />
+    </linearGradient>
+    <linearGradient id="penanjakan_fore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="100%" stop-color="#011b13" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#sky_penan)" />
+  <circle cx="560" cy="220" r="90" fill="url(#sun_penan)" />
+
+  <!-- Background Semeru Peak Silhouette with steam plume -->
+  <polygon points="460,480 630,130 790,480" fill="url(#semeru_sil)" opacity="0.9" />
+  <path d="M630,130 Q635,90 650,60 Q665,40 685,30 Q670,45 660,75 Q645,100 636,130 Z" fill="#ffffff" opacity="0.4" />
+
+  <!-- Mount Batok Fluted Cone -->
+  <polygon points="260,480 390,240 520,480" fill="url(#batok_sil)" />
+  <!-- Mount Bromo Smoldering Crater -->
+  <path d="M120,480 L180,310 Q230,290 280,315 L340,480 Z" fill="#3f3f46" />
+  <path d="M220,300 Q240,250 250,200 Q265,160 290,140 Q270,170 260,220 Q245,260 235,300 Z" fill="#ffffff" opacity="0.35" />
+
+  <!-- Sea of Sand / Cloud Inversion Layer (Lautan Pasir & Awan) -->
+  <ellipse cx="400" cy="370" rx="420" ry="40" fill="#fef3c7" opacity="0.4" />
+  <ellipse cx="450" cy="390" rx="380" ry="30" fill="#fed7aa" opacity="0.5" />
+
+  <!-- Foreground Penanjakan Viewpoint Ridge & Cemara Trees -->
+  <path d="M0,480 L0,360 Q180,330 350,380 T800,340 L800,480 Z" fill="url(#penanjakan_fore)" />
+
+  <!-- Cemara Pines -->
+  <polygon points="40,480 65,330 90,480" fill="#011b13" />
+  <polygon points="80,480 105,310 130,480" fill="#022c22" />
+  <polygon points="120,480 145,340 170,480" fill="#011b13" />
+
+  <!-- Viewpoint Railing Accent -->
+  <line x1="20" y1="410" x2="280" y2="410" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+  <line x1="60" y1="410" x2="60" y2="440" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+  <line x1="140" y1="410" x2="140" y2="440" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+  <line x1="220" y1="410" x2="220" y2="440" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+
+  <!-- Badge / Text Overlay -->
+  <rect x="24" y="24" width="240" height="42" rx="10" fill="#09090b" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1.5" />
+  <text x="36" y="44" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="900" letter-spacing="1.5">GUNUNG PENANJAKAN TNGL</text>
+  <text x="36" y="58" fill="#fde68a" font-family="monospace" font-size="10">2.770 MDPL · SUNRISE POINT</text>
+</svg>

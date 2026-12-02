@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  --theme-primary: #10b981;
+  --theme-primary-rgb: 16, 185, 129;
+  --theme-accent: #14b8a6;
+  --theme-accent-rgb: 20, 184, 166;
+  --theme-highlight: #f59e0b;
+  --theme-bg-main: #030d08;
+  --theme-bg-card: #061a12;
+  --theme-bg-card-hover: #0a291d;
+  --theme-border: rgba(16, 185, 129, 0.25);
+  --theme-text-primary: #f8fafc;
+  --theme-text-muted: #94a3b8;
+  --theme-font-heading: 'Outfit', sans-serif;
+  --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+  --theme-font-scale: 1;
+  --theme-heading-weight: 800;
+}
+
+@layer base {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    position: relative;
+    font-size: calc(16px * var(--theme-font-scale, 1));
+  }
+
+  body {
+    font-family: var(--theme-font-body), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--theme-bg-main, #030d08);
+    color: var(--theme-text-primary, #f8fafc);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--theme-font-heading), 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: var(--theme-heading-weight, 800);
+  }
+}
+
+.font-brand {
+  font-family: var(--theme-font-heading), 'Outfit', system-ui, sans-serif;
+  font-weight: var(--theme-heading-weight, 800);
+}
+
+.font-display {
+  font-family: 'Orbitron', system-ui, sans-serif;
+}
+
+.font-tech {
+  font-family: 'Space Grotesk', monospace;
+}
+
+/* Custom Theme Dynamic Accents */
+.theme-glow-primary {
+  box-shadow: 0 0 25px -5px rgba(var(--theme-primary-rgb, 16, 185, 129), 0.35);
+}
+
+.theme-border {
+  border-color: var(--theme-border, rgba(16, 185, 129, 0.25)) !important;
+}
+
+.theme-bg-card {
+  background-color: var(--theme-bg-card, #061a12) !important;
+}
+
+.theme-text-primary {
+  color: var(--theme-primary, #10b981) !important;
+}
+
+.theme-bg-primary {
+  background-color: var(--theme-primary, #10b981) !important;
+}
+
+@keyframes sliderProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-slider-progress {
+  animation: sliderProgress 4.5s linear forwards;
+}
+
+@keyframes kenBurnsSubtle {
+  0% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSubtle 5s ease-out forwards;
+}
+
+@keyframes contentSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-content {
+  animation: contentSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes marqueeContinuous {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-infinite {
+  display: flex;
+  width: max-content;
+  animation: marqueeContinuous 210s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-infinite:hover,
+.animate-marquee-infinite:focus-within {
+  animation-play-state: paused;
+}
+
+/* Custom scrollbars in active theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-bg-main, #030d08);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-primary, #10b981);
+  border-radius: 9999px;
+  opacity: 0.7;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-accent, #14b8a6);
+}
+
+/* Custom Logo Effects */
+@keyframes logoFloatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-logo-float {
+  animation: logoFloatGentle 3.6s ease-in-out infinite;
+}
+
+@keyframes logoPulseAura {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+.animate-logo-pulse-aura {
+  animation: logoPulseAura 2.8s ease-in-out infinite;
+}
+
+@keyframes logoShimmerSweep {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  55%, 100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.animate-logo-shimmer {
+  animation: logoShimmerSweep 3.4s ease-in-out infinite;
+}
+

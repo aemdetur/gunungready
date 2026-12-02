@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky: Morning Fresh Blue to Gold -->
+    <linearGradient id="sky_tidar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="80%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+
+    <!-- Warm Morning Sun -->
+    <radialGradient id="sun_tidar" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fde047" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="tidar_hill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="50%" stop-color="#166534" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#sky_tidar)" />
+  <circle cx="280" cy="180" r="85" fill="url(#sun_tidar)" />
+
+  <!-- Distant Merapi & Sumbing Horizon Hints -->
+  <polygon points="50,480 200,280 350,480" fill="#0284c7" opacity="0.4" />
+  <polygon points="520,480 660,260 800,480" fill="#0284c7" opacity="0.35" />
+
+  <!-- Mount Tidar Dome / Hill Contour (Pakuning Tanah Jawa) -->
+  <path d="M40,480 Q400,150 760,480 Z" fill="url(#tidar_hill)" />
+
+  <!-- Historic Monumen Sa / Triangulasi Tidar at the Peak -->
+  <rect x="392" y="158" width="16" height="40" fill="#f8fafc" rx="2" />
+  <polygon points="388,158 400,135 412,158" fill="#e2e8f0" />
+  <circle cx="400" cy="172" r="4" fill="#f59e0b" />
+
+  <!-- Botanical Pine Forest Layering -->
+  <!-- Left Side Pines -->
+  <polygon points="120,480 145,340 170,480" fill="#14532d" />
+  <polygon points="160,480 185,310 210,480" fill="#166534" />
+  <polygon points="200,480 230,290 260,480" fill="#14532d" />
+  <polygon points="250,480 280,260 310,480" fill="#15803d" />
+  <polygon points="300,480 330,230 360,480" fill="#14532d" />
+
+  <!-- Right Side Pines -->
+  <polygon points="440,480 470,230 500,480" fill="#14532d" />
+  <polygon points="490,480 520,260 550,480" fill="#15803d" />
+  <polygon points="540,480 570,290 600,480" fill="#166534" />
+  <polygon points="590,480 615,310 640,480" fill="#14532d" />
+  <polygon points="630,480 655,340 680,480" fill="#14532d" />
+
+  <!-- Steps / Staircase Path (Jalur Tangga Magersari) -->
+  <path d="M375,480 L395,200 L405,200 L425,480 Z" fill="#94a3b8" opacity="0.65" />
+  <line x1="375" y1="460" x2="425" y2="460" stroke="#f1f5f9" stroke-width="2" />
+  <line x1="380" y1="420" x2="420" y2="420" stroke="#f1f5f9" stroke-width="2" />
+  <line x1="385" y1="380" x2="415" y2="380" stroke="#f1f5f9" stroke-width="2" />
+  <line x1="388" y1="340" x2="412" y2="340" stroke="#f1f5f9" stroke-width="2" />
+  <line x1="391" y1="300" x2="409" y2="300" stroke="#f1f5f9" stroke-width="2" />
+  <line x1="393" y1="260" x2="407" y2="260" stroke="#f1f5f9" stroke-width="2" />
+
+  <!-- Badge / Text Overlay -->
+  <rect x="24" y="24" width="220" height="42" rx="10" fill="#042f2e" fill-opacity="0.85" stroke="#10b981" stroke-width="1.5" />
+  <text x="36" y="44" fill="#34d399" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="900" letter-spacing="1.5">GUNUNG TIDAR</text>
+  <text x="36" y="58" fill="#d1fae5" font-family="monospace" font-size="10">503 MDPL · PAKUNING JAWA</text>
+</svg>

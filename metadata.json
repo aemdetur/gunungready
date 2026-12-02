@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix GunungReady - Platform Persiapan Pendakian \u0026 Kesiapan Gunung Indonesia",
+  "description": "Platform komprehensif persiapan pendakian gunung di Indonesia: direktori gunung tektok (1-day hike) se-Pulau Jawa, audit kesiapan pendaki, database gunung \u0026 simaksi, kalkulator ransel, dan SOP darurat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

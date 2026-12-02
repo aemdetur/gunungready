@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient -->
+    <linearGradient id="skyGrad_gede" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="55%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#84cc16" />
+    </linearGradient>
+
+    <!-- Sun / Glow Gradient -->
+    <radialGradient id="sunGrad_gede" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fef9c3" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#fef9c3" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Mountain Layers Gradients -->
+    <linearGradient id="farMountGrad_gede" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#14532d" stop-opacity="1" />
+    </linearGradient>
+
+    <linearGradient id="midMountGrad_gede" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#166534" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+
+    <linearGradient id="closeMountGrad_gede" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+
+    <!-- Badge Card Gradient -->
+    <linearGradient id="badgeGrad_gede" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020b07" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#061e14" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="800" height="480" fill="url(#skyGrad_gede)" />
+
+  <!-- Stars if Starry/Volcanic Dawn -->
+  
+
+  <!-- Sun / Solar Glow -->
+  <circle cx="400" cy="190" r="160" fill="url(#sunGrad_gede)" />
+  <circle cx="400" cy="190" r="42" fill="#fef9c3" opacity="0.85" />
+
+  <!-- Distant Atmospheric Clouds -->
+  <path d="M-40,210 Q90,170 230,205 T510,195 T840,215 L840,480 L-40,480 Z" fill="rgba(163, 230, 53, 0.2)" />
+
+  <!-- Layer 1: Distant Mountain Silhouette -->
+  <path d="M-50,480 L150,230 L320,170 L520,180 L710,230 L850,480 Z" fill="url(#farMountGrad_gede)" opacity="0.75" />
+
+  <!-- Layer 2: Main Ridge Profile (Iconic to each type) -->
+  
+  <!-- Rolling Savanna / Undulating Alpine Ridges -->
+  <path d="M-40,480 Q160,250 360,220 T760,260 L840,480 Z" fill="url(#midMountGrad_gede)" />
+  <path d="M120,480 Q320,290 560,280 T840,320 L840,480 Z" fill="#a3e635" opacity="0.25" />
+  
+
+  <!-- Layer 3: Foreground Ridges & Terrain -->
+  <path d="M-20,480 Q180,340 380,360 T820,380 L820,480 Z" fill="url(#closeMountGrad_gede)" />
+
+  <!-- Foreground Vegetation / Trees / Grass -->
+  <g fill="#020805" opacity="0.9">
+    <polygon points="60,480 75,410 90,480" />
+    <polygon points="80,480 95,420 110,480" />
+    <polygon points="120,480 132,435 145,480" />
+    <polygon points="680,480 695,415 710,480" />
+    <polygon points="720,480 735,425 750,480" />
+  </g>
+
+  <!-- Atmospheric Alpine Mist at Base -->
+  <rect y="430" width="800" height="50" fill="url(#closeMountGrad_gede)" opacity="0.9" />
+</svg>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky: Sunset Amber & Deep Forest Hues -->
+    <linearGradient id="sky_kobar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="35%" stop-color="#1e293b" />
+      <stop offset="65%" stop-color="#ea580c" />
+      <stop offset="90%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+
+    <radialGradient id="sun_kobar" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fed7aa" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="kobar_peak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="60%" stop-color="#022c22" />
+      <stop offset="100%" stop-color="#011b13" />
+    </linearGradient>
+
+    <linearGradient id="kobar_ridge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#022c22" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#sky_kobar)" />
+  <circle cx="360" cy="220" r="90" fill="url(#sun_kobar)" />
+
+  <!-- Mount Kobar Summit Form (Batang Wonotunggal Ridge) -->
+  <polygon points="100,480 340,170 580,480" fill="url(#kobar_peak)" opacity="0.95" />
+  <polygon points="320,480 490,195 720,480" fill="url(#kobar_peak)" opacity="0.8" />
+
+  <!-- Natural Forest Slopes & Curug Canyon -->
+  <path d="M0,480 L0,340 Q160,290 340,320 T800,310 L800,480 Z" fill="url(#kobar_ridge)" opacity="0.85" />
+  <path d="M0,480 L0,380 Q220,330 480,360 T800,340 L800,480 Z" fill="#022c22" />
+
+  <!-- Tropical Forest Canopy -->
+  <polygon points="60,480 85,360 110,480" fill="#011b13" />
+  <polygon points="90,480 115,340 140,480" fill="#022c22" />
+  <polygon points="130,480 155,370 180,480" fill="#011b13" />
+  <polygon points="620,480 645,350 670,480" fill="#022c22" />
+  <polygon points="660,480 685,330 710,480" fill="#011b13" />
+  <polygon points="700,480 725,360 750,480" fill="#022c22" />
+
+  <!-- Mist Band -->
+  <ellipse cx="400" cy="330" rx="300" ry="22" fill="#fed7aa" opacity="0.25" />
+
+  <!-- Badge / Text Overlay -->
+  <rect x="24" y="24" width="220" height="42" rx="10" fill="#0f172a" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1.5" />
+  <text x="36" y="44" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="900" letter-spacing="1.5">GUNUNG KOBAR</text>
+  <text x="36" y="58" fill="#fde68a" font-family="monospace" font-size="10">1.375 MDPL · BATANG</text>
+</svg>

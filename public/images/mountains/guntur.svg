@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient -->
+    <linearGradient id="skyGrad_guntur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#082f49" />
+      <stop offset="55%" stop-color="#c2410c" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <!-- Sun / Glow Gradient -->
+    <radialGradient id="sunGrad_guntur" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fef08a" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Mountain Layers Gradients -->
+    <linearGradient id="farMountGrad_guntur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="1" />
+    </linearGradient>
+
+    <linearGradient id="midMountGrad_guntur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <linearGradient id="closeMountGrad_guntur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+
+    <!-- Badge Card Gradient -->
+    <linearGradient id="badgeGrad_guntur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020b07" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#061e14" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="800" height="480" fill="url(#skyGrad_guntur)" />
+
+  <!-- Stars if Starry/Volcanic Dawn -->
+  
+
+  <!-- Sun / Solar Glow -->
+  <circle cx="400" cy="190" r="160" fill="url(#sunGrad_guntur)" />
+  <circle cx="400" cy="190" r="42" fill="#fef08a" opacity="0.85" />
+
+  <!-- Distant Atmospheric Clouds -->
+  <path d="M-40,210 Q90,170 230,205 T510,195 T840,215 L840,480 L-40,480 Z" fill="rgba(251, 191, 36, 0.3)" />
+
+  <!-- Layer 1: Distant Mountain Silhouette -->
+  <path d="M-30,480 L180,240 L380,140 L420,140 L620,240 L830,480 Z" fill="url(#farMountGrad_guntur)" opacity="0.75" />
+
+  <!-- Layer 2: Main Ridge Profile (Iconic to each type) -->
+  
+  <!-- Symmetrical Stratovolcano Cone -->
+  <polygon points="400,148 210,360 590,360" fill="url(#midMountGrad_guntur)" />
+  <!-- Crater Lip / Steam -->
+  <ellipse cx="400" cy="148" rx="20" ry="5" fill="#3f3f46" />
+  <path d="M395,145 Q405,110 400,90 Q410,70 420,50" stroke="#f4f4f5" stroke-width="3" stroke-linecap="round" opacity="0.4" fill="none" />
+  <!-- Ridges & Flutes -->
+  <path d="M400,148 L350,360 M400,148 L430,360 M400,148 L470,360" stroke="#f97316" stroke-width="1.8" opacity="0.35" />
+  
+
+  <!-- Layer 3: Foreground Ridges & Terrain -->
+  <path d="M-20,480 Q180,340 380,360 T820,380 L820,480 Z" fill="url(#closeMountGrad_guntur)" />
+
+  <!-- Foreground Vegetation / Trees / Grass -->
+  <g fill="#020805" opacity="0.9">
+    <polygon points="60,480 75,410 90,480" />
+    <polygon points="80,480 95,420 110,480" />
+    <polygon points="120,480 132,435 145,480" />
+    <polygon points="680,480 695,415 710,480" />
+    <polygon points="720,480 735,425 750,480" />
+  </g>
+
+  <!-- Atmospheric Alpine Mist at Base -->
+  <rect y="430" width="800" height="50" fill="url(#closeMountGrad_guntur)" opacity="0.9" />
+</svg>

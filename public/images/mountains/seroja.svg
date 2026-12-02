@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <!-- Sky Gradient: Dawn Teal to Golden Warmth -->
+    <linearGradient id="skyGrad_seroja" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#042f2e" />
+      <stop offset="50%" stop-color="#0d9488" />
+      <stop offset="85%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+
+    <!-- Sun Glow Gradient -->
+    <radialGradient id="sunGrad_seroja" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fde047" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Distant Sindoro & Dieng Profile -->
+    <linearGradient id="farMount_seroja" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#134e4a" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#042f2e" stop-opacity="1" />
+    </linearGradient>
+
+    <!-- Lake Menjer Emerald Gradient -->
+    <linearGradient id="lakeGrad_seroja" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="60%" stop-color="#115e59" />
+      <stop offset="100%" stop-color="#042f2e" />
+    </linearGradient>
+
+    <!-- Seroja Hill Foreground Gradient -->
+    <linearGradient id="hillGrad_seroja" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="100%" stop-color="#052e16" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="800" height="480" fill="url(#skyGrad_seroja)" />
+
+  <!-- Morning Sun Rising over Dieng Mountains -->
+  <circle cx="560" cy="180" r="140" fill="url(#sunGrad_seroja)" />
+  <circle cx="560" cy="180" r="38" fill="#fffbeb" opacity="0.9" />
+
+  <!-- Distant Dieng & Sindoro Silhouette -->
+  <path d="M-40,320 L160,190 L310,130 L450,220 L620,160 L840,310 L840,480 L-40,480 Z" fill="url(#farMount_seroja)" opacity="0.8" />
+
+  <!-- Mid Ridge: Menjer Caldera Rim -->
+  <path d="M-30,360 Q180,240 380,270 T820,290 L840,480 L-40,480 Z" fill="#064e3b" opacity="0.9" />
+
+  <!-- Telaga Menjer (Emerald Mountain Lake Surface) -->
+  <path d="M40,330 Q240,300 480,315 T780,345 L760,400 Q480,390 200,405 T20,380 Z" fill="url(#lakeGrad_seroja)" />
+
+  <!-- Lake Reflection Shimmer -->
+  <ellipse cx="540" cy="340" rx="120" ry="14" fill="#fef08a" opacity="0.35" />
+  <ellipse cx="540" cy="355" rx="80" ry="8" fill="#ffffff" opacity="0.4" />
+
+  <!-- Seroja Hill Lookout Forefront -->
+  <path d="M-20,480 Q140,320 340,350 T820,380 L820,480 Z" fill="url(#hillGrad_seroja)" />
+  <path d="M300,480 Q520,360 840,390 L840,480 Z" fill="#022c22" />
+
+  <!-- Hilltop Pine Trees and Viewing Platform -->
+  <g fill="#021f15" opacity="0.95">
+    <polygon points="120,480 135,370 150,480" />
+    <polygon points="145,480 158,380 170,480" />
+    <polygon points="180,480 192,400 205,480" />
+    <polygon points="680,480 695,385 710,480" />
+    <polygon points="710,480 722,395 735,480" />
+    <polygon points="740,480 752,410 765,480" />
+  </g>
+
+  <!-- Wooden Lookout Deck Outline at Seroja -->
+  <polygon points="260,395 320,390 330,420 270,425" fill="#78350f" opacity="0.8" />
+  <line x1="260" y1="395" x2="320" y2="390" stroke="#fde047" stroke-width="2" opacity="0.7" />
+
+  <!-- Atmospheric Lake Mist -->
+  <path d="M0,365 Q200,345 420,360 T800,370 L800,385 Q400,375 0,385 Z" fill="#ffffff" opacity="0.3" />
+</svg>
