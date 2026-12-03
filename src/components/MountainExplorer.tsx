@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MountainCardImage } from './MountainCardImage';
+import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
 
 interface MountainExplorerProps {
@@ -46,6 +47,8 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIsland, setSelectedIsland] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
   const [activeModalMountain, setActiveModalMountain] = useState<Mountain | null>(null);
   const [activeTrailIndex, setActiveTrailIndex] = useState<number>(0);
   const [activeModalTab, setActiveModalTab] = useState<'jalur' | 'transport' | 'simaksi' | 'kontak'>('jalur');
@@ -88,6 +91,15 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
       m.difficulty === selectedDifficulty;
     return matchesSearch && matchesIsland && matchesDifficulty;
   });
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedIsland, selectedDifficulty]);
+
+  const paginatedMountains = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredMountains.slice(start, start + pageSize);
+  }, [filteredMountains, currentPage, pageSize]);
 
   const activeTrail: Trail | undefined = activeModalMountain
     ? activeModalMountain.trails[activeTrailIndex] || activeModalMountain.trails[0]
@@ -220,8 +232,8 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
       )}
 
       {/* Mountains Cards Grid */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredMountains.map((mountain) => {
+      <div id="explore-grid" className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {paginatedMountains.map((mountain) => {
           const mainOption = mountain.transport?.options[0];
           const nearestStation = mountain.transport?.nearestStations[0];
           const nearestTerminal = mountain.transport?.nearestTerminals[0];
@@ -229,13 +241,13 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
           return (
             <div
               key={mountain.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition-all duration-300"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs hover:shadow-md transition-all duration-300 min-w-0"
             >
               <div>
                 {/* Mountain Image Header & Interactive Top */}
                 <div
                   onClick={() => openMountainModal(mountain, 'jalur')}
-                  className="relative h-48 w-full overflow-hidden bg-slate-950 cursor-pointer group"
+                  className="relative aspect-[16/10] sm:aspect-auto sm:h-52 w-full overflow-hidden bg-slate-950 cursor-pointer group"
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -252,15 +264,15 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
                     alt={mountain.name}
                     mountainName={mountain.name}
                     elevation={mountain.elevation}
-                    aspectRatioClass="h-48 w-full group-hover:scale-105 transition-transform duration-500"
+                    aspectRatioClass="h-full w-full group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-black/25 pointer-events-none" />
 
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                  {/* Top Badges - uncluttered on mobile (status left, elevation right) */}
+                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 pointer-events-none">
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md shadow-xs ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[10.5px] sm:text-[11px] font-bold backdrop-blur-md shadow-xs ${
                           mountain.pvmbgLevel === 'DITUTUP' || mountain.statusJalur === 'Ditutup'
                             ? 'bg-rose-600/95 text-white ring-1 ring-rose-400'
                             : mountain.statusJalur === 'Tutup Musiman'
@@ -278,47 +290,39 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
                       </span>
                       {mountain.pvmbgLevel === 'DITUTUP' && (
                         <span className="font-mono text-[10px] font-extrabold text-rose-200 bg-rose-950/90 backdrop-blur-md px-2 py-0.5 rounded-full border border-rose-500/50">
-                          ⚠️ PVMBG DITUTUP
-                        </span>
-                      )}
-                      <span className="font-mono text-[10px] font-extrabold text-teal-200 bg-teal-950/80 backdrop-blur-md px-2 py-0.5 rounded-full border border-teal-500/40">
-                        {language === 'en' ? tr(mountain.island) : mountain.island}
-                      </span>
-                      {mountain.elevation < 2000 && (
-                        <span className="font-mono text-[10px] font-extrabold text-emerald-300 bg-emerald-950/85 backdrop-blur-md px-2 py-0.5 rounded-full border border-emerald-400/40">
-                          ⚡ Bisa Tektok (&lt;2.000 mdpl)
+                          ⚠️ PVMBG
                         </span>
                       )}
                     </div>
 
-                    <span className="font-mono text-xs font-bold text-amber-300 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
-                      {mountain.elevation.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')} {language === 'en' ? 'm ASL' : 'mdpl'}
+                    <span className="font-mono text-[11px] sm:text-xs font-bold text-amber-300 bg-black/70 backdrop-blur-md px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-white/20 shrink-0">
+                      {mountain.elevation.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')} {language === 'en' ? 'm' : 'mdpl'}
                     </span>
                   </div>
 
                   {/* Bottom Image Overlay: Clickable Mountain Name Link */}
-                  <div className="absolute bottom-3 left-3 right-3 text-white">
+                  <div className="absolute bottom-2.5 left-3 right-3 text-white">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         openMountainModal(mountain, 'jalur');
                       }}
-                      className="text-left font-brand font-black text-xl text-white hover:text-emerald-300 drop-shadow-sm leading-tight transition-colors cursor-pointer group/title flex items-center gap-1.5 focus:outline-none"
+                      className="text-left font-brand font-black text-lg sm:text-xl text-white hover:text-emerald-300 drop-shadow-sm leading-tight transition-colors cursor-pointer group/title flex items-center gap-1.5 focus:outline-none max-w-full"
                       title={language === 'en' ? 'Click to view full mountain guide & details' : 'Klik untuk melihat informasi lengkap & panduan gunung ini'}
                     >
-                      <span className="group-hover/title:underline decoration-emerald-400 decoration-2 underline-offset-2">
+                      <span className="group-hover/title:underline decoration-emerald-400 decoration-2 underline-offset-2 truncate">
                         {mountain.name}
                       </span>
                       <ExternalLink className="h-4 w-4 text-emerald-300 opacity-80 group-hover/title:opacity-100 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-all shrink-0" />
                     </button>
-                    <div className="flex items-center justify-between text-xs text-slate-200 drop-shadow-xs mt-1">
-                      <div className="flex items-center gap-1 truncate">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-200 drop-shadow-xs mt-1">
+                      <div className="flex items-center gap-1 min-w-0 flex-1">
                         <MapPin className="h-3 w-3 text-emerald-400 shrink-0" />
                         <span className="truncate">{mountain.location}</span>
                       </div>
-                      <span className="text-[10px] text-emerald-300 font-semibold bg-emerald-950/70 border border-emerald-500/30 px-2 py-0.5 rounded-md shrink-0">
-                        {language === 'en' ? 'Click for Full Info' : 'Klik Info Penuh'}
+                      <span className="text-[10px] text-emerald-300 font-semibold bg-emerald-950/80 border border-emerald-500/30 px-2 py-0.5 rounded-md shrink-0">
+                        {language === 'en' ? 'Full Info' : 'Info Penuh'}
                       </span>
                     </div>
                   </div>
@@ -331,14 +335,19 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
                     <button
                       type="button"
                       onClick={() => openMountainModal(mountain, 'jalur')}
-                      className="text-left w-full group/cardtitle flex items-start justify-between gap-2 text-slate-900 hover:text-emerald-700 transition-colors focus:outline-none cursor-pointer"
+                      className="text-left w-full group/cardtitle flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 text-slate-900 hover:text-emerald-700 transition-colors focus:outline-none cursor-pointer"
                       title={language === 'en' ? `Open full information and guide for ${mountain.name}` : `Buka informasi lengkap dan panduan ${mountain.name}`}
                     >
-                      <div>
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 tracking-wide uppercase">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-emerald-700 tracking-wide uppercase">
                           <span>{language === 'en' ? tr(mountain.island) : mountain.island}</span>
                           <span className="text-slate-300">•</span>
                           <span>{language === 'en' ? tr(mountain.difficulty) : mountain.difficulty}</span>
+                          {mountain.elevation < 2000 && (
+                            <span className="font-mono text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded-full border border-emerald-300 normal-case">
+                              ⚡ Bisa Tektok
+                            </span>
+                          )}
                         </div>
                         <h3 className="text-base sm:text-lg font-black font-brand text-slate-900 group-hover/cardtitle:text-emerald-700 transition-colors flex items-center gap-1.5 mt-0.5">
                           <span className="group-hover/cardtitle:underline decoration-emerald-500 decoration-2 underline-offset-2">
@@ -450,6 +459,18 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
         })}
       </div>
 
+      <Pagination
+        currentPage={currentPage}
+        totalItems={filteredMountains.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        pageSizeOptions={[6, 12, 18]}
+        onPageSizeChange={setPageSize}
+        theme="light"
+        itemLabel={language === 'en' ? 'mountains' : 'gunung'}
+        scrollTargetId="explore-grid"
+      />
+
       {filteredMountains.length === 0 && (
         <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
           <p className="text-sm text-slate-600">
@@ -471,18 +492,18 @@ export const MountainExplorer: React.FC<MountainExplorerProps> = ({
       {/* Mountain Detail Modal with Dedicated Transport & Fare Tab */}
       {activeModalMountain && activeTrail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl p-5 sm:p-7">
+          <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl p-4 sm:p-7">
             {/* Close Button */}
             <button
               onClick={() => setActiveModalMountain(null)}
-              className="absolute top-4 right-4 z-20 rounded-full p-2 bg-white/80 hover:bg-white text-slate-700 shadow-md transition-colors cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 rounded-full p-2 bg-white/90 hover:bg-white text-slate-700 shadow-md transition-colors cursor-pointer"
               aria-label="Tutup detail modal"
             >
               <X className="h-5 w-5" />
             </button>
 
             {/* Modal Mountain Visual Banner */}
-            <div className="relative h-44 sm:h-52 w-full overflow-hidden rounded-2xl mb-4 bg-slate-950 border border-slate-200">
+            <div className="relative aspect-[16/9] sm:aspect-auto sm:h-52 w-full overflow-hidden rounded-2xl mb-4 bg-slate-950 border border-slate-200">
               <MountainCardImage
                 src={activeModalMountain.image}
                 mountainId={activeModalMountain.id}

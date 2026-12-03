@@ -17,7 +17,9 @@ import {
   ToggleLeft,
   ToggleRight,
   Wand2,
-  X
+  X,
+  Newspaper,
+  ShoppingBag
 } from 'lucide-react';
 import {
   CoreFeatureKey,
@@ -40,6 +42,44 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { THEME_PRESETS } from '../data/themeData';
 import { CustomFeatureIcon } from '../components/CustomFeaturePage';
+import { useData } from './DataContext';
+import { BLOG_CATEGORIES, BlogCategory, BlogPost } from '../data/blogPosts';
+import { EShopItem, JacketType } from '../data/eshopData';
+
+interface AIBlogPostDraft {
+  title?: string;
+  category?: string;
+  mountainId?: string;
+  mountainName?: string;
+  summary?: string;
+  content?: string;
+  coverImage?: string;
+  author?: string;
+  readTimeMinutes?: number;
+  tags?: string[];
+  isFeatured?: boolean;
+}
+
+interface AIEShopProductDraft {
+  name?: string;
+  brand?: string;
+  category?: string;
+  categoryLabel?: string;
+  jacketType?: string;
+  typeDetail?: string;
+  price?: number;
+  originalPrice?: number;
+  discountPercent?: number;
+  rating?: number;
+  reviewsCount?: number;
+  image?: string;
+  badge?: string;
+  description?: string;
+  specs?: string[];
+  affiliateUrl?: string;
+  storePlatform?: string;
+  inStock?: boolean;
+}
 
 interface AdminAIAction {
   type:
@@ -49,7 +89,9 @@ interface AdminAIAction {
     | 'update_logo_config'
     | 'update_social_config'
     | 'update_site_announcement'
-    | 'select_theme_preset';
+    | 'select_theme_preset'
+    | 'create_blog_post'
+    | 'add_eshop_product';
   description: string;
   featureKey?: CoreFeatureKey;
   enabled?: boolean;
@@ -68,6 +110,8 @@ interface AdminAIAction {
     enabled?: boolean;
   };
   customFeature?: Partial<CustomFeatureModule>;
+  blogPost?: AIBlogPostDraft;
+  eshopProduct?: AIEShopProductDraft;
 }
 
 interface AdminAIPlanResult {
@@ -90,7 +134,118 @@ interface AdminAIManagerProps {
   onShowToast?: (msg: string) => void;
 }
 
+const VALID_BLOG_CATEGORIES: BlogCategory[] = [
+  'karhutla',
+  'mitos',
+  'fakta',
+  'sejarah',
+  'flora_fauna',
+  'tips'
+];
+
+const VALID_JACKET_TYPES: JacketType[] = [
+  'Waterproof Hardshell',
+  'Windproof Windbreaker',
+  'Down Jacket (Bulu Angsa)',
+  'Thermal Fleece',
+  'Softshell All-Weather'
+];
+
+const VALID_STORE_PLATFORMS: EShopItem['storePlatform'][] = [
+  'Shopee Official',
+  'Tokopedia Official',
+  'Brand Official Store',
+  'Lazada Mall'
+];
+
+const BLOG_CATEGORY_DEFAULT_IMAGES: Record<BlogCategory, string> = {
+  karhutla: 'https://images.unsplash.com/photo-1542856391-010fb87dcfed?auto=format&fit=crop&w=1200&q=80',
+  mitos: '/images/mountains/lawu.jpg',
+  fakta: '/images/mountains/rinjani.jpg',
+  sejarah: '/images/mountains/semeru.jpg',
+  flora_fauna: '/images/mountains/merbabu.jpg',
+  tips: '/images/mountains/prau.jpg'
+};
+
+const ESHOP_CATEGORY_DEFAULT_IMAGES: Record<string, string> = {
+  backpack: 'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=800&q=80',
+  jacket: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80',
+  sepatu: 'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=800&q=80',
+  tenda: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80',
+  tracking_pole: 'https://images.unsplash.com/photo-1508873696983-2df5293cb395?auto=format&fit=crop&w=800&q=80',
+  topi: 'https://images.unsplash.com/photo-1576871337622-98d48d1cf531?auto=format&fit=crop&w=800&q=80',
+  accessories: 'https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=800&q=80'
+};
+
+const VERIFIED_LOCAL_MOUNTAIN_PATHS = new Set([
+  '/images/mountains/rinjani.jpg',
+  '/images/mountains/semeru.jpg',
+  '/images/mountains/bromo.jpg',
+  '/images/mountains/merbabu.jpg',
+  '/images/mountains/lawu.jpg',
+  '/images/mountains/arjuno.jpg',
+  '/images/mountains/prau.jpg',
+  '/images/mountains/gede.jpg',
+  '/images/mountains/slamet.jpg',
+  '/images/mountains/sumbing.jpg',
+  '/images/mountains/sindoro.jpg',
+  '/images/mountains/kerinci.jpg',
+  '/images/mountains/ijen.jpg',
+  '/images/mountains/ciremai.jpg',
+  '/images/mountains/papandayan.jpg'
+]);
+
+const VERIFIED_IMAGE_URLS = new Set([
+  ...Object.values(BLOG_CATEGORY_DEFAULT_IMAGES),
+  ...Object.values(ESHOP_CATEGORY_DEFAULT_IMAGES),
+  'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1478827536114-da961b7f86d2?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1525811902-f2342640856e?auto=format&fit=crop&w=800&q=80'
+]);
+
+function resolveSafeHttpsUrl(rawUrl: string | undefined, fallbackUrl: string): string {
+  const candidate = (rawUrl || '').trim();
+  if (/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(candidate)) {
+    return candidate;
+  }
+  return fallbackUrl;
+}
+
+function resolveSafeCatalogImage(
+  rawUrl: string | undefined,
+  fallbackUrl: string,
+  adminPromptText: string
+): string {
+  const candidate = (rawUrl || '').trim();
+  if (!candidate) return fallbackUrl;
+  if (VERIFIED_LOCAL_MOUNTAIN_PATHS.has(candidate) || VERIFIED_IMAGE_URLS.has(candidate)) {
+    return candidate;
+  }
+  if (
+    adminPromptText.includes(candidate) &&
+    (/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(candidate) || candidate.startsWith('/images/'))
+  ) {
+    return candidate;
+  }
+  return fallbackUrl;
+}
+
 const QUICK_PROMPTS: { label: string; prompt: string }[] = [
+  {
+    label: '📰 Posting Berita Gunung Terbaru',
+    prompt:
+      'Buatkan dan terbitkan artikel berita baru di Blog kategori warta & mitigasi (karhutla/tips) tentang kewaspadaan kebakaran hutan dan badai gunung di musim peralihan untuk pendaki Gunung Merbabu & Rinjani.'
+  },
+  {
+    label: '🛍️ Tambah Produk Jaket ke eShop',
+    prompt:
+      'Tambahkan produk baru ke eShop Gear: Jaket Waterproof EIGER Storm Shield 3L untuk pendakian hujan badai, harga promo Rp 899.000 (harga normal Rp 1.050.000), lengkap dengan spesifikasi teknis.'
+  },
   {
     label: '+ Tambah Fitur Panduan Foto Gunung',
     prompt:
@@ -123,19 +278,32 @@ const QUICK_PROMPTS: { label: string; prompt: string }[] = [
 
 export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) => {
   const { activePresetId, selectPreset } = useTheme();
+  const {
+    mountains,
+    blogPosts,
+    addBlogPost,
+    eshopItems,
+    eshopCategories,
+    eshopBrands,
+    addEShopItem,
+    addEShopCategory,
+    addEShopBrand
+  } = useData();
+
   const [registry, setRegistry] = useState<FeatureRegistryConfig>(() => getFeatureRegistry());
   const [hasUnsavedRegistry, setHasUnsavedRegistry] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDeleteCustomId, setConfirmDeleteCustomId] = useState<string | null>(null);
 
   const [promptInput, setPromptInput] = useState('');
+  const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'ai-welcome',
       role: 'ai',
-      text: 'Halo Admin! Saya Asisten AI Pengatur Aplikasi. Ketik perintah untuk menambah fitur interaktif baru (langsung tampil di Navbar & Footer), menonaktifkan/mengurangi fitur yang tidak diperlukan, atau mengubah pengaturan tema, logo, sosmed, dan banner pengumuman.',
+      text: 'Halo Admin! Saya Asisten AI Pengatur Aplikasi. Ketik perintah untuk menerbitkan berita/artikel ke Blog, menambahkan produk gear ke eShop, menambah fitur interaktif baru (langsung tampil di Navbar & Footer), menonaktifkan/mengurangi fitur, atau mengubah tema, logo, sosmed, dan banner pengumuman.',
       timestamp: Date.now()
     }
   ]);
@@ -179,7 +347,24 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
         platform: i.platform,
         label: i.label,
         handle: i.handle
-      }))
+      })),
+      blogSummary: {
+        totalPosts: blogPosts.length,
+        availableCategories: BLOG_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
+        recentTitles: blogPosts.slice(0, 6).map((b) => b.title)
+      },
+      availableMountains: mountains.slice(0, 40).map((m) => ({
+        id: m.id,
+        name: m.name,
+        location: m.location
+      })),
+      eshopSummary: {
+        totalProducts: eshopItems.length,
+        availableEshopCategories: eshopCategories
+          .filter((c) => c.id !== 'all')
+          .map((c) => ({ id: c.id, label: c.label })),
+        availableEshopBrands: eshopBrands.filter((b) => b !== 'Semua Brand')
+      }
     };
   };
 
@@ -187,6 +372,7 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
     const text = (customPrompt ?? promptInput).trim();
     if (!text || isLoading) return;
 
+    setLastSubmittedPrompt(text);
     setErrorMsg(null);
     const adminMsg: ChatMessage = {
       id: `msg_admin_${Date.now()}`,
@@ -364,6 +550,194 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
           }
           break;
         }
+        case 'create_blog_post': {
+          const bp = action.blogPost;
+          if (bp && bp.title?.trim() && bp.summary?.trim() && bp.content?.trim()) {
+            const rawCat = (bp.category || '').trim().toLowerCase() as BlogCategory;
+            const category: BlogCategory = VALID_BLOG_CATEGORIES.includes(rawCat) ? rawCat : 'fakta';
+            const catMeta = BLOG_CATEGORIES.find((c) => c.id === category);
+
+            const matchedMountain = bp.mountainId
+              ? mountains.find((m) => m.id === bp.mountainId)
+              : undefined;
+            const mountainFallbackImg = matchedMountain?.image;
+            const fallbackCover =
+              mountainFallbackImg ||
+              BLOG_CATEGORY_DEFAULT_IMAGES[category] ||
+              '/images/mountains/rinjani.jpg';
+
+            const coverImage = resolveSafeCatalogImage(
+              bp.coverImage,
+              fallbackCover,
+              lastSubmittedPrompt
+            );
+
+            const cleanTitle = bp.title.trim().slice(0, 180);
+            const cleanContent = bp.content.trim();
+            const wordCount = cleanContent.split(/\s+/).filter(Boolean).length;
+            const estimatedMinutes = Math.max(1, Math.min(30, Math.round(bp.readTimeMinutes || Math.ceil(wordCount / 180))));
+
+            const slug =
+              cleanTitle
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || `berita-${Date.now()}`;
+
+            const nowFormatted = new Intl.DateTimeFormat('id-ID', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            }).format(new Date());
+
+            const cleanTags = Array.isArray(bp.tags)
+              ? bp.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6)
+              : ['GunungReady', catMeta?.label || 'Pendakian'];
+
+            const newPost: BlogPost = {
+              id: `post-ai-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+              title: cleanTitle,
+              slug,
+              category,
+              categoryLabel: catMeta?.label || 'Fakta Menarik',
+              mountainId: matchedMountain?.id || undefined,
+              mountainName:
+                bp.mountainName?.trim() ||
+                (matchedMountain ? `${matchedMountain.name} (${matchedMountain.location})` : undefined),
+              summary: bp.summary.trim().slice(0, 400),
+              content: cleanContent,
+              coverImage,
+              author: bp.author?.trim() || 'Tim Redaksi GunungReady',
+              publishedAt: nowFormatted,
+              readTimeMinutes: estimatedMinutes,
+              tags: cleanTags.length > 0 ? cleanTags : ['Pendakian', 'Gunung Indonesia'],
+              isFeatured: Boolean(bp.isFeatured)
+            };
+
+            addBlogPost(newPost);
+            if (!nextRegistry.coreFeatures.blog) {
+              nextRegistry.coreFeatures.blog = true;
+              registryChanged = true;
+            }
+            appliedCount++;
+          }
+          break;
+        }
+        case 'add_eshop_product': {
+          const ep = action.eshopProduct;
+          if (ep && ep.name?.trim() && ep.brand?.trim() && ep.description?.trim()) {
+            const rawCat = (ep.category || 'accessories')
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9_]+/g, '_')
+              .replace(/^_+|_+$/g, '') || 'accessories';
+
+            const existingCat = eshopCategories.find(
+              (c) =>
+                c.id === rawCat ||
+                c.label.toLowerCase() === (ep.categoryLabel || ep.category || '').trim().toLowerCase()
+            );
+            const resolvedCategoryId = existingCat?.id || rawCat;
+            if (!existingCat) {
+              addEShopCategory({
+                id: resolvedCategoryId,
+                label: (ep.categoryLabel || ep.category || 'Kategori Baru').trim(),
+                icon: 'ShoppingBag'
+              });
+            }
+
+            const cleanBrand = ep.brand.trim().slice(0, 60);
+            if (cleanBrand.toLowerCase() !== 'semua brand') {
+              addEShopBrand(cleanBrand);
+            }
+
+            const numericPrice = Math.max(1000, Math.round(Number(ep.price) || 150000));
+            const rawOriginal = Number(ep.originalPrice) || 0;
+            const originalPrice = rawOriginal > numericPrice ? Math.round(rawOriginal) : undefined;
+            const discountPercent = originalPrice
+              ? Math.max(
+                  1,
+                  Math.min(
+                    85,
+                    Math.round(
+                      Number(ep.discountPercent) ||
+                        ((originalPrice - numericPrice) / originalPrice) * 100
+                    )
+                  )
+                )
+              : undefined;
+
+            const jacketType =
+              resolvedCategoryId === 'jacket' &&
+              ep.jacketType &&
+              VALID_JACKET_TYPES.includes(ep.jacketType as JacketType)
+                ? (ep.jacketType as JacketType)
+                : resolvedCategoryId === 'jacket'
+                  ? 'Waterproof Hardshell'
+                  : undefined;
+
+            const storePlatform = VALID_STORE_PLATFORMS.includes(
+              ep.storePlatform as EShopItem['storePlatform']
+            )
+              ? (ep.storePlatform as EShopItem['storePlatform'])
+              : 'Shopee Official';
+
+            const fallbackAffiliateUrl = `https://shopee.co.id/search?keyword=${encodeURIComponent(
+              `${cleanBrand} ${ep.name.trim()}`.slice(0, 60)
+            )}`;
+            const affiliateUrl = resolveSafeHttpsUrl(ep.affiliateUrl, fallbackAffiliateUrl);
+
+            const fallbackProductImage =
+              ESHOP_CATEGORY_DEFAULT_IMAGES[resolvedCategoryId] ||
+              ESHOP_CATEGORY_DEFAULT_IMAGES.accessories;
+            const productImage = resolveSafeCatalogImage(
+              ep.image,
+              fallbackProductImage,
+              lastSubmittedPrompt
+            );
+
+            const cleanSpecs = Array.isArray(ep.specs)
+              ? ep.specs.map((s) => String(s).trim()).filter(Boolean).slice(0, 8)
+              : [];
+
+            const newItem: EShopItem = {
+              id: `eshop-ai-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+              name: ep.name.trim().slice(0, 140),
+              brand: cleanBrand,
+              category: resolvedCategoryId,
+              jacketType,
+              typeDetail: ep.typeDetail?.trim().slice(0, 120) || 'Perlengkapan Outdoor Berkualitas',
+              price: numericPrice,
+              originalPrice,
+              discountPercent,
+              rating: Math.max(4.0, Math.min(5.0, Number(ep.rating) || 4.8)),
+              reviewsCount: Math.max(1, Math.round(Number(ep.reviewsCount) || 120)),
+              image: productImage,
+              images: [productImage],
+              sliderConfig: {
+                speedSeconds: 3,
+                aspectRatio: '4/3',
+                captions: [ep.name.trim().slice(0, 60)]
+              },
+              badge: ep.badge?.trim().slice(0, 40) || '✨ Rekomendasi AI',
+              description: ep.description.trim().slice(0, 800),
+              specs:
+                cleanSpecs.length > 0
+                  ? cleanSpecs
+                  : ['Material tangguh standar pendakian gunung Indonesia', 'Desain ergonomis & siap ekspedisi'],
+              affiliateUrl,
+              storePlatform,
+              inStock: ep.inStock ?? true
+            };
+
+            addEShopItem(newItem);
+            if (!nextRegistry.coreFeatures.eshop) {
+              nextRegistry.coreFeatures.eshop = true;
+              registryChanged = true;
+            }
+            appliedCount++;
+          }
+          break;
+        }
       }
     }
 
@@ -458,6 +832,10 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
         return { label: '✨ Pengaturan Logo', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/40' };
       case 'select_theme_preset':
         return { label: '🎨 Tema Aplikasi', cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' };
+      case 'create_blog_post':
+        return { label: '📰 Terbitkan Blog', cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40' };
+      case 'add_eshop_product':
+        return { label: '🛍️ Tambah eShop', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' };
       case 'update_social_config':
       default:
         return { label: '⚙ Pengaturan', cls: 'bg-slate-700 text-slate-200 border-slate-600' };
@@ -486,7 +864,7 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
               </span>
             </div>
             <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Perintahkan AI dengan bahasa sehari-hari untuk <strong className="text-emerald-300">menambah fitur interaktif baru</strong> (otomatis muncul di Navbar &amp; Footer), <strong className="text-amber-300">mengurangi / menyembunyikan fitur</strong>, atau mengatur tema, logo, sosmed, dan banner pengumuman — setiap rencana dapat ditinjau sebelum disimpan.
+              Perintahkan AI dengan bahasa sehari-hari untuk <strong className="text-orange-300">membuat &amp; menerbitkan berita Blog</strong>, <strong className="text-cyan-300">menambahkan produk gear ke eShop</strong>, <strong className="text-emerald-300">menambah fitur interaktif baru</strong>, <strong className="text-amber-300">mengurangi / menyembunyikan fitur</strong>, atau mengatur tema, logo, sosmed, dan banner pengumuman — setiap rencana dapat ditinjau sebelum disimpan.
             </p>
           </div>
 
@@ -495,7 +873,13 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
               Fitur Utama: <strong className="text-emerald-400">{enabledCoreCount}/{totalCoreCount}</strong>
             </span>
             <span className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-purple-500/30 text-xs font-mono text-purple-200">
-              Fitur Kustom AI: <strong className="text-purple-300">{registry.customFeatures.length}</strong>
+              Kustom AI: <strong className="text-purple-300">{registry.customFeatures.length}</strong>
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-orange-500/30 text-xs font-mono text-orange-200">
+              Blog: <strong className="text-orange-300">{blogPosts.length}</strong>
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-xs font-mono text-cyan-200">
+              eShop: <strong className="text-cyan-300">{eshopItems.length}</strong>
             </span>
           </div>
         </div>
@@ -586,6 +970,34 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
                                     {act.customFeature.blocks?.length || 0} blok konten interaktif
                                   </div>
                                 )}
+                                {act.type === 'create_blog_post' && act.blogPost && (
+                                  <div className="text-[11px] text-orange-200 bg-orange-950/40 border border-orange-500/25 rounded-md px-2.5 py-1.5 space-y-0.5">
+                                    <div className="flex items-center gap-1.5 font-bold text-orange-300">
+                                      <Newspaper className="h-3.5 w-3.5 shrink-0" />
+                                      <span className="line-clamp-1">{act.blogPost.title}</span>
+                                    </div>
+                                    <div className="text-[10px] text-slate-300">
+                                      Kategori: <strong className="uppercase">{act.blogPost.category || 'fakta'}</strong>
+                                      {act.blogPost.mountainName ? ` · ${act.blogPost.mountainName}` : ''} ·{' '}
+                                      {act.blogPost.readTimeMinutes || 5} menit baca
+                                    </div>
+                                  </div>
+                                )}
+                                {act.type === 'add_eshop_product' && act.eshopProduct && (
+                                  <div className="text-[11px] text-cyan-200 bg-cyan-950/40 border border-cyan-500/25 rounded-md px-2.5 py-1.5 space-y-0.5">
+                                    <div className="flex items-center gap-1.5 font-bold text-cyan-300">
+                                      <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+                                      <span className="line-clamp-1">{act.eshopProduct.name}</span>
+                                    </div>
+                                    <div className="text-[10px] text-slate-300">
+                                      Brand: <strong>{act.eshopProduct.brand}</strong> · Harga:{' '}
+                                      <strong className="text-emerald-300">
+                                        Rp {(Number(act.eshopProduct.price) || 0).toLocaleString('id-ID')}
+                                      </strong>{' '}
+                                      · {act.eshopProduct.storePlatform || 'Shopee Official'}
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </li>
                           );
@@ -655,7 +1067,7 @@ export const AdminAIManager: React.FC<AdminAIManagerProps> = ({ onShowToast }) =
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
               disabled={isLoading}
-              placeholder="Ketik perintah AI (cth: Tambah fitur Info Cuaca, atau Sembunyikan eShop, atau Ganti tema Volcanic)..."
+              placeholder="Ketik perintah AI (cth: Posting berita gunung, Tambah produk ke eShop, Tambah fitur baru, atau Sembunyikan fitur)..."
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
             />
             <button

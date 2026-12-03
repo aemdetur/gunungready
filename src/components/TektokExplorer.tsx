@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MountainCardImage } from './MountainCardImage';
+import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
 
 interface TektokExplorerProps {
@@ -34,6 +35,8 @@ export const TektokExplorer: React.FC<TektokExplorerProps> = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
   const [activeModalMountain, setActiveModalMountain] = useState<TektokMountain | null>(null);
   const [copiedNotification, setCopiedNotification] = useState<boolean>(false);
 
@@ -70,6 +73,15 @@ export const TektokExplorer: React.FC<TektokExplorerProps> = () => {
 
     return matchesSearch && matchesRegion && matchesDiff;
   });
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedRegion, selectedDifficulty]);
+
+  const paginatedMountains = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredMountains.slice(start, start + pageSize);
+  }, [filteredMountains, currentPage, pageSize]);
 
   // Calculate Pace and Cut-off time for the selected calculator mountain
   const calcMountain =
@@ -384,17 +396,17 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
       )}
 
       {/* Grid of Tektok Mountains */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredMountains.map(mountain => (
+      <div id="tektok-grid" className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {paginatedMountains.map(mountain => (
           <div
             key={mountain.id}
-            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-orange-300 hover:shadow-xl"
+            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-orange-300 hover:shadow-xl min-w-0"
           >
             <div>
               {/* Mountain Image Banner */}
               <div
                 onClick={() => setActiveModalMountain(mountain)}
-                className="relative h-48 w-full overflow-hidden bg-slate-950 cursor-pointer group/banner"
+                className="relative aspect-[16/10] sm:aspect-auto sm:h-48 w-full overflow-hidden bg-slate-950 cursor-pointer group/banner"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -411,18 +423,18 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
                   alt={mountain.name}
                   mountainName={mountain.name}
                   elevation={mountain.elevation}
-                  aspectRatioClass="h-48 w-full group-hover/banner:scale-105 transition-transform duration-500"
+                  aspectRatioClass="h-full w-full group-hover/banner:scale-105 transition-transform duration-500"
                 />
                 {/* Gradient vignette */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-black/20 pointer-events-none" />
 
                 {/* Badges on Top of Image */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                  <span className="flex items-center gap-1 rounded-lg bg-black/60 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-emerald-300 border border-white/10">
-                    <MapPin className="h-3 w-3 text-emerald-400" />
-                    <span>{mountain.city}</span>
+                <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                  <span className="flex items-center gap-1 rounded-lg bg-black/65 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-emerald-300 border border-white/10 min-w-0 truncate">
+                    <MapPin className="h-3 w-3 text-emerald-400 shrink-0" />
+                    <span className="truncate">{mountain.city}</span>
                   </span>
-                  <span className="rounded-lg bg-black/60 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white tabular-nums border border-white/20">
+                  <span className="rounded-lg bg-black/65 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white tabular-nums border border-white/20 shrink-0">
                     {mountain.elevation.toLocaleString('id-ID')} mdpl
                   </span>
                 </div>
@@ -539,6 +551,18 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
         ))}
       </div>
 
+      <Pagination
+        currentPage={currentPage}
+        totalItems={filteredMountains.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        pageSizeOptions={[6, 12, 18]}
+        onPageSizeChange={setPageSize}
+        theme="light"
+        itemLabel={language === 'en' ? '1-day hike routes' : 'jalur tektok'}
+        scrollTargetId="tektok-grid"
+      />
+
       {filteredMountains.length === 0 && (
         <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
           <p className="text-sm text-slate-600">
@@ -599,18 +623,18 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
 
       {/* Modal Detail Gunung Tektok */}
       {activeModalMountain && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl p-0">
             <button
               onClick={() => setActiveModalMountain(null)}
-              className="absolute top-4 right-4 z-10 rounded-full p-2 bg-black/60 text-white hover:bg-black/80 transition-colors cursor-pointer backdrop-blur-md"
+              className="sticky sm:absolute top-3 right-3 float-right sm:float-none z-20 m-3 sm:m-0 rounded-full p-2 bg-black/65 text-white hover:bg-black/85 transition-colors cursor-pointer backdrop-blur-md"
               aria-label="Tutup modal"
             >
               <X className="h-5 w-5" />
             </button>
 
-            {/* Modal Image Banner */}
-            <div className="relative h-52 w-full -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl bg-slate-950">
+            {/* Modal Image Banner - full-bleed without negative-margin overflow bug */}
+            <div className="relative aspect-[16/10] sm:aspect-auto sm:h-56 w-full overflow-hidden rounded-t-2xl bg-slate-950 -mt-14 sm:mt-0">
               <MountainCardImage
                 src={activeModalMountain.image}
                 mountainId={activeModalMountain.id}
@@ -619,33 +643,34 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
                 elevation={activeModalMountain.elevation}
                 aspectRatioClass="h-full w-full"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none" />
-              <div className="absolute bottom-3 left-6 right-6 pointer-events-none">
-                <div className="text-xs uppercase font-bold text-orange-300">
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3 left-4 right-4 sm:left-6 sm:right-6 pointer-events-none">
+                <div className="text-[11px] sm:text-xs uppercase font-bold text-orange-300">
                   {activeModalMountain.region} · {activeModalMountain.city}
                 </div>
-                <h2 className="text-2xl font-extrabold text-white drop-shadow-md pr-4">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white drop-shadow-md leading-snug">
                   {activeModalMountain.name} ({activeModalMountain.elevation.toLocaleString('id-ID')} mdpl)
                 </h2>
               </div>
             </div>
 
-            {/* Header info */}
-            <div className="border-b border-slate-200 pb-4">
-              {!activeModalMountain.image && (
-                <>
-                  <div className="text-xs uppercase font-bold text-orange-600">
-                    {activeModalMountain.region} · {activeModalMountain.city}
-                  </div>
-                  <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
-                    {activeModalMountain.name} ({activeModalMountain.elevation.toLocaleString('id-ID')} mdpl)
-                  </h2>
-                </>
-              )}
-              <div className="text-xs text-slate-500 mt-1">
-                Jalur Resmi Tektok: <strong className="text-slate-900">{activeModalMountain.trailName}</strong>
+            <div className="p-4 sm:p-6">
+              {/* Header info */}
+              <div className="border-b border-slate-200 pb-4">
+                {!activeModalMountain.image && (
+                  <>
+                    <div className="text-xs uppercase font-bold text-orange-600">
+                      {activeModalMountain.region} · {activeModalMountain.city}
+                    </div>
+                    <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
+                      {activeModalMountain.name} ({activeModalMountain.elevation.toLocaleString('id-ID')} mdpl)
+                    </h2>
+                  </>
+                )}
+                <div className="text-xs text-slate-500 mt-1">
+                  Jalur Resmi Tektok: <strong className="text-slate-900">{activeModalMountain.trailName}</strong>
+                </div>
               </div>
-            </div>
 
             {/* Technical Specifications */}
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -749,6 +774,7 @@ _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
               >
                 Tutup
               </button>
+            </div>
             </div>
           </div>
         </div>

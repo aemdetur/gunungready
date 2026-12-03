@@ -208,9 +208,9 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
 
           {/* Section 2: Informasi IP Pengunjung / Daerah / Lokasi */}
           <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2 text-[11px] w-full lg:w-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white border border-slate-200 shadow-2xs max-w-full overflow-hidden">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs max-w-full">
               <div className="flex items-center gap-1 text-slate-700 font-semibold shrink-0">
-                <Globe className="h-3.5 w-3.5 text-teal-600" />
+                <Globe className="h-3.5 w-3.5 text-teal-600 shrink-0" />
                 <span className="hidden sm:inline">IP Pengunjung:</span>
                 <span className="sm:hidden">IP:</span>
                 <span className="font-mono font-bold text-slate-900 ml-0.5">
@@ -223,19 +223,19 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
                 <button
                   type="button"
                   onClick={() => setIsMaskedIp(!isMaskedIp)}
-                  className="text-slate-400 hover:text-slate-600 ml-0.5 p-0.5"
+                  className="text-slate-400 hover:text-slate-600 ml-0.5 p-0.5 cursor-pointer"
                   title={isMaskedIp ? 'Tampilkan IP Lengkap' : 'Samarkan IP'}
                 >
                   {isMaskedIp ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                 </button>
               </div>
 
-              <span className="text-slate-300">|</span>
+              <span className="text-slate-300 hidden sm:inline">|</span>
 
-              <div className="flex items-center gap-1 text-slate-700 truncate">
+              <div className="flex flex-wrap items-center justify-center gap-1 text-slate-700 min-w-0">
                 <MapPin className="h-3.5 w-3.5 text-orange-600 shrink-0" />
                 <span className="text-slate-500 hidden sm:inline">Lokasi:</span>
-                <strong className="text-slate-800 truncate font-semibold">
+                <strong className="text-slate-800 font-semibold text-center sm:text-left break-words">
                   {isLoadingLoc ? (
                     <span className="text-slate-400 animate-pulse">Mendeteksi Daerah...</span>
                   ) : (
@@ -269,10 +269,15 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
           <div className="md:col-span-4 space-y-3.5">
             <button
               onClick={() => setActiveTab('explore')}
-              className="text-left cursor-pointer group block"
+              className="text-left cursor-pointer group block max-w-full overflow-hidden"
               aria-label="GunungReady Beranda"
             >
-              <GunungReadyLogo size="lg" variant="horizontal" theme="light" showTagline={true} />
+              <div className="sm:hidden">
+                <GunungReadyLogo size="md" variant="horizontal" theme="light" showTagline={true} />
+              </div>
+              <div className="hidden sm:block">
+                <GunungReadyLogo size="lg" variant="horizontal" theme="light" showTagline={true} />
+              </div>
             </button>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
               {t('footer.tagline') || 'Platform referensi keselamatan pendakian, kalkulasi beban logistik, SOP cuaca darurat, dan panduan tektok terintegrasi untuk pegiat alam bebas Indonesia.'}

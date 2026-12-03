@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { MountainHeroSlider } from './MountainHeroSlider';
 import { VisitorRegionClock } from './VisitorRegionClock';
+import { Pagination } from './Pagination';
 import { Mountain } from '../data/mountains';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../GUIDE/DataContext';
@@ -44,6 +45,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const activeSponsors = useMemo(() => (sponsors || []).filter(s => s.isActive), [sponsors]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'buka' | 'waspada' | 'siaga' | 'ditutup'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   // Helper to determine if a mountain is closed
   const isMountainClosed = (m: Mountain) => {
@@ -103,6 +106,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     });
   }, [statusFilter, searchQuery, mountains]);
 
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, searchQuery]);
+
+  const paginatedMountains = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredMountains.slice(start, start + pageSize);
+  }, [filteredMountains, currentPage, pageSize]);
+
   return (
     <section className="relative overflow-hidden bg-[#040e0a] border-b border-emerald-950 text-white pb-14 pt-4 sm:pt-6">
       {/* Ambient background glow accents */}
@@ -153,24 +165,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Quick Status Counters Summary */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="bg-[#030d08] border border-emerald-500/30 rounded-2xl px-3 py-2 text-center min-w-[70px]">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 w-full md:w-auto">
+              <div className="col-span-2 sm:col-span-1 bg-[#030d08] border border-emerald-500/30 rounded-2xl px-3 py-2 text-center">
                 <div className="text-[10px] uppercase font-bold text-slate-400">{t('hero.total')}</div>
                 <div className="text-lg font-black text-white font-mono">{stats.total}</div>
               </div>
-              <div className="bg-[#030d08] border border-emerald-500/30 rounded-2xl px-3 py-2 text-center min-w-[70px]">
+              <div className="bg-[#030d08] border border-emerald-500/30 rounded-2xl px-3 py-2 text-center">
                 <div className="text-[10px] uppercase font-bold text-emerald-400">{t('hero.open')}</div>
                 <div className="text-lg font-black text-emerald-400 font-mono">{stats.bukaNormal}</div>
               </div>
-              <div className="bg-[#030d08] border border-amber-500/30 rounded-2xl px-3 py-2 text-center min-w-[70px]">
+              <div className="bg-[#030d08] border border-amber-500/30 rounded-2xl px-3 py-2 text-center">
                 <div className="text-[10px] uppercase font-bold text-amber-400">{t('hero.weather_alert')}</div>
                 <div className="text-lg font-black text-amber-400 font-mono">{stats.waspada}</div>
               </div>
-              <div className="bg-[#030d08] border border-purple-500/30 rounded-2xl px-3 py-2 text-center min-w-[70px]">
+              <div className="bg-[#030d08] border border-purple-500/30 rounded-2xl px-3 py-2 text-center">
                 <div className="text-[10px] uppercase font-bold text-purple-300">{t('hero.standby')}</div>
                 <div className="text-lg font-black text-purple-300 font-mono">{stats.siaga}</div>
               </div>
-              <div className="bg-[#030d08] border border-rose-500/30 rounded-2xl px-3 py-2 text-center min-w-[70px]">
+              <div className="bg-[#030d08] border border-rose-500/30 rounded-2xl px-3 py-2 text-center">
                 <div className="text-[10px] uppercase font-bold text-rose-400">{t('hero.closed')}</div>
                 <div className="text-lg font-black text-rose-400 font-mono">{stats.ditutup}</div>
               </div>
@@ -250,8 +262,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Mountain Status Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredMountains.map((mountain) => {
+          <div id="hero-status-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {paginatedMountains.map((mountain) => {
               const isDitutup =
                 mountain.statusJalur === 'Ditutup' ||
                 mountain.statusJalur === 'Tutup Musiman' ||
@@ -267,18 +279,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               return (
                 <div
                   key={mountain.id}
-                  className="rounded-2xl bg-[#04120c] border border-emerald-500/20 hover:border-emerald-500/50 p-4 transition-all duration-300 hover:shadow-xl flex flex-col justify-between group"
+                  className="rounded-2xl bg-[#04120c] border border-emerald-500/20 hover:border-emerald-500/50 p-4 transition-all duration-300 hover:shadow-xl flex flex-col justify-between group min-w-0"
                 >
                   <div>
                     {/* Top Row: Mountain Name, Elevation & Badges */}
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <div>
-                        <h3 className="font-brand font-black text-base sm:text-lg text-white group-hover:text-emerald-300 transition-colors">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-brand font-black text-base sm:text-lg text-white group-hover:text-emerald-300 transition-colors leading-snug">
                           {mountain.name}
                         </h3>
-                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
-                          <MapPin className="h-3 w-3 text-emerald-400 shrink-0" />
-                          <span className="truncate max-w-[180px]">{mountain.location}</span>
+                        <div className="flex items-start gap-1.5 text-xs text-slate-400 mt-0.5">
+                          <MapPin className="h-3 w-3 text-emerald-400 shrink-0 mt-0.5" />
+                          <span className="break-words">{mountain.location}</span>
                         </div>
                       </div>
                       <span className="font-mono text-xs font-bold text-amber-300 bg-amber-950/80 border border-amber-500/30 px-2 py-0.5 rounded-lg shrink-0">
@@ -372,8 +384,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                     {/* Transport & Fare Info Snippet */}
                     {mountain.transport && (
-                      <div className="rounded-xl bg-[#03150d] border border-emerald-500/25 p-2 text-xs my-2 flex items-center justify-between gap-1.5">
-                        <div className="flex items-center gap-1.5 text-emerald-300 truncate">
+                      <div className="rounded-xl bg-[#03150d] border border-emerald-500/25 p-2 text-xs my-2 flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5 text-emerald-300 min-w-0 flex-1">
                           <Bus className="h-3.5 w-3.5 text-amber-400 shrink-0" />
                           <span className="truncate text-[11px]">
                             {mountain.transport.nearestStations[0]?.split(' - ')[0] || mountain.transport.nearestTerminals[0]}
@@ -414,6 +426,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               );
             })}
           </div>
+
+          {filteredMountains.length === 0 && (
+            <div className="rounded-2xl border border-emerald-500/20 bg-[#04120c] p-8 text-center text-xs text-slate-400 space-y-2">
+              <p>{language === 'en' ? 'No mountains match the selected filter.' : 'Tidak ada gunung yang cocok dengan filter atau kata kunci Anda.'}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter('all');
+                  setSearchQuery('');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+              >
+                {language === 'en' ? 'Reset Filter' : 'Tampilkan Semua Gunung'}
+              </button>
+            </div>
+          )}
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredMountains.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            pageSizeOptions={[6, 12, 18]}
+            onPageSizeChange={setPageSize}
+            theme="dark"
+            itemLabel={language === 'en' ? 'mountains' : 'gunung'}
+            scrollTargetId="hero-status-grid"
+          />
 
           {/* Quick Tool Navigation Shortcuts */}
           <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">

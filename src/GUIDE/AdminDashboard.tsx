@@ -22,6 +22,7 @@ import { resizeImageFileToBase64, isImageFile, IMAGE_INPUT_ACCEPT } from '../uti
 import { MountainCardImage } from '../components/MountainCardImage';
 import { EShopImageSlider } from '../components/EShopImageSlider';
 import { HeroSliderSettingsModal } from '../components/HeroSliderSettingsModal';
+import { Pagination } from '../components/Pagination';
 import { EShopItem } from '../data/eshopData';
 import {
   Mountain as MountainIcon,
@@ -147,7 +148,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [activeTab, setActiveTab] = useState<'mountains' | 'tektok' | 'gear' | 'questions' | 'backsound' | 'analytics' | 'backup' | 'sponsors' | 'blog' | 'eshop' | 'slider' | 'theme' | 'social' | 'logo' | 'ai'>('mountains');
   const [searchQuery, setSearchQuery] = useState('');
+  const [adminPage, setAdminPage] = useState(1);
+  const [adminPageSize, setAdminPageSize] = useState(9);
   const [isHeroSliderModalOpen, setIsHeroSliderModalOpen] = useState(false);
+
+  useEffect(() => {
+    setAdminPage(1);
+  }, [activeTab, searchQuery]);
 
   const countActiveSocials = () =>
     getSocialMediaConfig().items.filter(
@@ -469,6 +476,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     item.specs.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
+  const getSafePage = (totalItems: number) => {
+    const totalPages = Math.max(1, Math.ceil(totalItems / adminPageSize));
+    return Math.min(Math.max(1, adminPage), totalPages);
+  };
+
+  const paginateItems = <T,>(items: T[]): T[] => {
+    const safePage = getSafePage(items.length);
+    const start = (safePage - 1) * adminPageSize;
+    return items.slice(start, start + adminPageSize);
+  };
+
+  const paginatedMountains = paginateItems(filteredMountains);
+  const paginatedTektok = paginateItems(filteredTektok);
+  const paginatedGear = paginateItems(filteredGear);
+  const safeQuestionsPage = getSafePage(filteredQuestions.length);
+  const paginatedQuestions = paginateItems(filteredQuestions);
+  const paginatedBlogPosts = paginateItems(filteredBlogPosts);
+  const paginatedEShopItems = paginateItems(filteredEShopItems);
+
   // Smart Sync differences audit (Anti-Overwrite on Republish)
   const syncAudit = auditSyncDifferences({
     mountains,
@@ -596,15 +622,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span>adminguide</span>
             </div>
 
-            <button
-              onClick={onGoToPublic}
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 rounded-xl border border-slate-700 hover:border-slate-600 bg-slate-800/80 hover:bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              title="Buka Beranda Publik Aplikasi"
+              title="Buka Beranda Publik Aplikasi di Tab Baru"
             >
               <ExternalLink className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span className="hidden sm:inline">Lihat Publik</span>
               <span className="sm:hidden">Publik</span>
-            </button>
+            </a>
 
             <button
               onClick={onLogout}
@@ -1097,6 +1125,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
+        <div id="admin-list-top" />
+
         {/* TAB 1: MOUNTAINS CRUD */}
         {activeTab === 'mountains' && (
           <div className="space-y-4">
@@ -1142,7 +1172,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredMountains.map(m => (
+              {paginatedMountains.map(m => (
                 <div
                   key={m.id}
                   className="rounded-2xl border border-slate-800 bg-slate-900/90 overflow-hidden flex flex-col justify-between hover:border-slate-700 transition-colors"
@@ -1162,17 +1192,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div>
                     {/* Header Image */}
-                    <div className="relative h-36 w-full overflow-hidden bg-slate-950 group">
+                    <div className="relative aspect-[16/10] sm:aspect-auto sm:h-36 w-full overflow-hidden bg-slate-950 group">
                       <MountainCardImage
                         src={m.image}
                         mountainId={m.id}
                         alt={m.name}
                         mountainName={m.name}
                         elevation={m.elevation}
-                        aspectRatioClass="h-36 w-full"
+                        aspectRatioClass="h-full w-full"
                         className="h-full w-full object-cover filter brightness-90 transition-transform duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1.5 pointer-events-none">
+                        <div className="flex items-center gap-1.5 min-w-0 pointer-events-auto">
                         {m.pvmbgLevel === 'Level IV (Awas)' ? (
                           <span
                             title="Status PVMBG Level IV (AWAS): Jalur pendakian ditutup total dan evakuasi zona bahaya"
@@ -1213,21 +1244,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <option value="Ditutup">Ditutup</option>
                           </select>
                         )}
-                      </div>
+                        </div>
 
-                      <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => document.getElementById(`mountain-card-upload-${m.id}`)?.click()}
-                          title="Upload / Ganti Foto Gunung Langsung"
-                          className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-200 hover:text-white bg-black/75 hover:bg-emerald-600 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/20 transition-all cursor-pointer shadow-sm hover:scale-105"
-                        >
-                          <Camera className="h-2.5 w-2.5 text-emerald-300" />
-                          <span>Ganti Foto</span>
-                        </button>
-                        <span className="font-mono text-[11px] font-bold text-amber-300 bg-black/70 backdrop-blur-xs px-2 py-0.5 rounded-full border border-white/10">
-                          {m.elevation} mdpl
-                        </span>
+                        <div className="flex items-center gap-1 shrink-0 pointer-events-auto">
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById(`mountain-card-upload-${m.id}`)?.click()}
+                            title="Upload / Ganti Foto Gunung Langsung"
+                            className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-200 hover:text-white bg-black/75 hover:bg-emerald-600 backdrop-blur-xs px-2 py-1 rounded-full border border-white/20 transition-all cursor-pointer shadow-sm hover:scale-105"
+                          >
+                            <Camera className="h-2.5 w-2.5 text-emerald-300" />
+                            <span className="hidden sm:inline">Ganti Foto</span>
+                          </button>
+                          <span className="font-mono text-[10px] sm:text-[11px] font-bold text-amber-300 bg-black/70 backdrop-blur-xs px-2 py-0.5 rounded-full border border-white/10">
+                            {m.elevation} mdpl
+                          </span>
+                        </div>
                       </div>
 
                       <div className="absolute bottom-2 left-2.5 right-2.5 text-white">
@@ -1353,6 +1385,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))}
             </div>
+
+            <Pagination
+              theme="dark"
+              currentPage={getSafePage(filteredMountains.length)}
+              totalItems={filteredMountains.length}
+              pageSize={adminPageSize}
+              onPageChange={setAdminPage}
+              pageSizeOptions={[6, 9, 15, 30]}
+              onPageSizeChange={setAdminPageSize}
+              itemLabel="gunung"
+              scrollTargetId="admin-list-top"
+            />
           </div>
         )}
 
@@ -1400,7 +1444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredTektok.map(t => (
+              {paginatedTektok.map(t => (
                 <div
                   key={t.id}
                   className="rounded-2xl border border-slate-800 bg-slate-900/90 overflow-hidden flex flex-col justify-between hover:border-slate-700 transition-colors"
@@ -1419,32 +1463,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   />
 
                   <div>
-                    <div className="relative h-32 w-full bg-slate-950 overflow-hidden group">
+                    <div className="relative aspect-[16/10] sm:aspect-auto sm:h-32 w-full bg-slate-950 overflow-hidden group">
                       <MountainCardImage
                         src={t.image}
                         mountainId={t.id}
                         alt={t.name}
                         mountainName={t.name}
                         elevation={t.elevation}
-                        aspectRatioClass="h-32 w-full"
+                        aspectRatioClass="h-full w-full"
                         className="h-full w-full object-cover filter brightness-90 transition-transform duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded font-mono">
-                        {t.roundTripDistanceKm} KM PP
-                      </div>
-                      <div className="absolute top-2 right-2 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => document.getElementById(`tektok-card-upload-${t.id}`)?.click()}
-                          title="Upload / Ganti Foto Tektok Langsung"
-                          className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-200 hover:text-white bg-black/75 hover:bg-amber-600 px-2.5 py-1 rounded-full border border-white/20 transition-all cursor-pointer shadow-sm hover:scale-105"
-                        >
-                          <Camera className="h-2.5 w-2.5 text-amber-300" />
-                          <span>Ganti Foto</span>
-                        </button>
-                        <span className="text-amber-300 font-mono text-[11px] font-bold bg-black/70 px-2 py-0.5 rounded-full">
-                          {t.elevation} mdpl
-                        </span>
+                      <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-1.5 pointer-events-none">
+                        <div className="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded font-mono shrink-0 pointer-events-auto">
+                          {t.roundTripDistanceKm} KM PP
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0 pointer-events-auto">
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById(`tektok-card-upload-${t.id}`)?.click()}
+                            title="Upload / Ganti Foto Tektok Langsung"
+                            className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-200 hover:text-white bg-black/75 hover:bg-amber-600 px-2 py-1 rounded-full border border-white/20 transition-all cursor-pointer shadow-sm hover:scale-105"
+                          >
+                            <Camera className="h-2.5 w-2.5 text-amber-300" />
+                            <span className="hidden sm:inline">Ganti Foto</span>
+                          </button>
+                          <span className="text-amber-300 font-mono text-[10px] sm:text-[11px] font-bold bg-black/70 px-2 py-0.5 rounded-full">
+                            {t.elevation} mdpl
+                          </span>
+                        </div>
                       </div>
                       <div className="absolute bottom-2 left-2.5 right-2.5 text-white">
                         <div className="font-extrabold text-sm truncate font-brand">{t.name}</div>
@@ -1502,6 +1548,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))}
             </div>
+
+            <Pagination
+              theme="dark"
+              currentPage={getSafePage(filteredTektok.length)}
+              totalItems={filteredTektok.length}
+              pageSize={adminPageSize}
+              onPageChange={setAdminPage}
+              pageSizeOptions={[6, 9, 15, 30]}
+              onPageSizeChange={setAdminPageSize}
+              itemLabel="jalur tektok"
+              scrollTargetId="admin-list-top"
+            />
           </div>
         )}
 
@@ -1562,7 +1620,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80">
-                    {filteredGear.map(g => (
+                    {paginatedGear.map(g => (
                       <tr key={g.id} className="hover:bg-slate-800/40 transition-colors">
                         <td className="p-3.5 font-semibold text-white">
                           <div>{g.name}</div>
@@ -1614,6 +1672,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </table>
               </div>
             </div>
+
+            <Pagination
+              theme="dark"
+              currentPage={getSafePage(filteredGear.length)}
+              totalItems={filteredGear.length}
+              pageSize={adminPageSize}
+              onPageChange={setAdminPage}
+              pageSizeOptions={[6, 9, 15, 30]}
+              onPageSizeChange={setAdminPageSize}
+              itemLabel="perlengkapan"
+              scrollTargetId="admin-list-top"
+            />
           </div>
         )}
 
@@ -1661,7 +1731,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div className="space-y-3">
-              {filteredQuestions.map((q, idx) => (
+              {paginatedQuestions.map((q, idx) => (
                 <div
                   key={q.id}
                   className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3 hover:border-slate-700"
@@ -1669,7 +1739,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
                       <span className="h-6 w-6 rounded-lg bg-purple-950 text-purple-300 border border-purple-500/40 flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5">
-                        {idx + 1}
+                        {(safeQuestionsPage - 1) * adminPageSize + idx + 1}
                       </span>
                       <div>
                         <div className="flex items-center gap-2">
@@ -1719,6 +1789,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))}
             </div>
+
+            <Pagination
+              theme="dark"
+              currentPage={safeQuestionsPage}
+              totalItems={filteredQuestions.length}
+              pageSize={adminPageSize}
+              onPageChange={setAdminPage}
+              pageSizeOptions={[6, 9, 15, 30]}
+              onPageSizeChange={setAdminPageSize}
+              itemLabel="soal audit"
+              scrollTargetId="admin-list-top"
+            />
           </div>
         )}
 
@@ -2184,15 +2266,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredBlogPosts.map((post) => (
+                {paginatedBlogPosts.map((post) => (
                   <div
                     key={post.id}
                     className="group relative rounded-2xl border border-slate-800 bg-slate-900/90 hover:border-slate-700 transition-all overflow-hidden flex flex-col justify-between shadow-md"
                   >
                     <div>
                       {/* Image Preview Thumbnail with Upload Badge */}
-                      <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                      <div className="relative aspect-[16/10] sm:aspect-video w-full overflow-hidden bg-slate-950">
                         <img
                           src={post.coverImage}
                           alt={post.title}
@@ -2205,20 +2288,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-90" />
 
                         {/* Top Badges */}
-                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/40 text-purple-300 backdrop-blur-md">
-                            {post.categoryLabel}
-                          </span>
-                          {post.isFeatured && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">
-                              ★ Featured
+                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/40 text-purple-300 backdrop-blur-md">
+                              {post.categoryLabel}
                             </span>
-                          )}
-                        </div>
+                            {post.isFeatured && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">
+                                ★ Featured
+                              </span>
+                            )}
+                          </div>
 
-                        {/* Read time badge */}
-                        <div className="absolute top-2.5 right-2.5">
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/60 border border-white/10 text-slate-200 backdrop-blur-md">
+                          {/* Read time badge */}
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/60 border border-white/10 text-slate-200 backdrop-blur-md shrink-0">
                             {post.readTimeMinutes} min read
                           </span>
                         </div>
@@ -2288,6 +2371,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ))}
               </div>
+              <Pagination
+                theme="dark"
+                currentPage={getSafePage(filteredBlogPosts.length)}
+                totalItems={filteredBlogPosts.length}
+                pageSize={adminPageSize}
+                onPageChange={setAdminPage}
+                pageSizeOptions={[6, 9, 15, 30]}
+                onPageSizeChange={setAdminPageSize}
+                itemLabel="artikel berita"
+                scrollTargetId="admin-list-top"
+              />
+              </>
             )}
           </div>
         )}
@@ -2378,50 +2473,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {filteredEShopItems.map((item) => (
+                {paginatedEShopItems.map((item) => (
                   <div
                     key={item.id}
                     className="group relative rounded-2xl border border-slate-800 bg-slate-900/90 hover:border-emerald-500/50 transition-all overflow-hidden flex flex-col justify-between shadow-md"
                   >
                     <div>
                       {/* Image Preview Thumbnail with Auto-Slider */}
-                      <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                      <div className="relative aspect-[16/10] sm:aspect-video w-full overflow-hidden bg-slate-950">
                         <EShopImageSlider
                           images={item.images && item.images.length > 0 ? item.images : [item.image]}
                           fallbackImage={item.image}
                           alt={item.name}
                           sliderConfig={item.sliderConfig}
-                          aspectRatioClass="aspect-video"
+                          aspectRatioClass="aspect-[16/10] sm:aspect-video"
                           autoSlideIntervalMs={3600}
                           showDots={true}
-                          showCounter={true}
+                          showCounter={false}
                           showCaption={true}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-90 pointer-events-none z-10" />
 
                         {/* Top Badges */}
-                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 backdrop-blur-md">
-                            {item.brand}
-                          </span>
-                          {item.badge && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">
-                              {item.badge}
+                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1.5 z-20 pointer-events-none">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 backdrop-blur-md">
+                              {item.brand}
                             </span>
-                          )}
-                        </div>
+                            {item.badge && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
 
-                        {/* Category or Jacket subtype & Discount Badge */}
-                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
-                          {((item.discountPercent && item.discountPercent > 0) || (item.originalPrice && item.originalPrice > item.price)) && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-600 text-white shadow-xs">
-                              -{item.discountPercent || Math.round((((item.originalPrice || 0) - item.price) / (item.originalPrice || 1)) * 100)}%
+                          {/* Category or Jacket subtype & Discount Badge */}
+                          <div className="flex items-center gap-1 shrink-0">
+                            {((item.discountPercent && item.discountPercent > 0) || (item.originalPrice && item.originalPrice > item.price)) && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-600 text-white shadow-xs">
+                                -{item.discountPercent || Math.round((((item.originalPrice || 0) - item.price) / (item.originalPrice || 1)) * 100)}%
+                              </span>
+                            )}
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/70 border border-white/10 text-slate-200 backdrop-blur-md uppercase max-w-[110px] truncate">
+                              {item.jacketType || item.category}
                             </span>
-                          )}
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/70 border border-white/10 text-slate-200 backdrop-blur-md uppercase">
-                            {item.jacketType || item.category}
-                          </span>
+                          </div>
                         </div>
                       </div>
 
@@ -2501,6 +2599,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ))}
               </div>
+              <Pagination
+                theme="dark"
+                currentPage={getSafePage(filteredEShopItems.length)}
+                totalItems={filteredEShopItems.length}
+                pageSize={adminPageSize}
+                onPageChange={setAdminPage}
+                pageSizeOptions={[8, 12, 20, 40]}
+                onPageSizeChange={setAdminPageSize}
+                itemLabel="produk eShop"
+                scrollTargetId="admin-list-top"
+              />
+              </>
             )}
           </div>
         )}

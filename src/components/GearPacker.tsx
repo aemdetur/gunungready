@@ -14,6 +14,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
 
 interface GearPackerProps {
@@ -34,6 +35,8 @@ export const GearPacker: React.FC<GearPackerProps> = ({ initialMountainName }) =
   const [userBodyWeightKg, setUserBodyWeightKg] = useState<number>(65);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showOnlyTeamGear, setShowOnlyTeamGear] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [copiedNotification, setCopiedNotification] = useState<boolean>(false);
 
   // New item modal/form state
@@ -138,6 +141,15 @@ export const GearPacker: React.FC<GearPackerProps> = ({ initialMountainName }) =
     const matchesTeam = !showOnlyTeamGear || item.isTeamGear;
     return matchesCategory && matchesTeam;
   });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, showOnlyTeamGear]);
+
+  const paginatedItems = filteredItems.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const categories = [
     { id: 'all', label: 'Semua Kategori' },
@@ -370,12 +382,12 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
       )}
 
       {/* Bulk actions */}
-      <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
+      <div id="gear-checklist" className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
         <div>
           Menampilkan <strong className="text-slate-900">{filteredItems.length}</strong> perlengkapan (
           <strong className="text-emerald-700 font-bold">{items.filter(i => packedIds.has(i.id)).length}</strong> sudah masuk tas)
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleCheckAllEssential}
             className="text-emerald-700 font-bold hover:underline cursor-pointer"
@@ -394,7 +406,7 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
 
       {/* Gear Item List */}
       <div className="mt-4 space-y-2">
-        {filteredItems.map(item => {
+        {paginatedItems.map(item => {
           const isPacked = packedIds.has(item.id);
           return (
             <div
@@ -476,6 +488,18 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
           );
         })}
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalItems={filteredItems.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        pageSizeOptions={[10, 20, 40]}
+        onPageSizeChange={setPageSize}
+        theme="light"
+        itemLabel="perlengkapan"
+        scrollTargetId="gear-checklist"
+      />
     </section>
   );
 };

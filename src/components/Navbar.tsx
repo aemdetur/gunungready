@@ -173,12 +173,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="bg-[#020b07] border-b border-emerald-950/90 text-white text-[11px] font-medium tracking-wide overflow-hidden">
         <div className="flex h-8.5 w-full items-center justify-between">
           {/* Fixed Left Header Badge */}
-          <div className="flex items-center gap-1.5 shrink-0 bg-[#03130d] border-r border-emerald-500/30 px-2.5 sm:px-4 h-full z-20 shadow-md">
+          <div className="flex items-center gap-1.5 shrink-0 bg-[#03130d] border-r border-emerald-500/30 px-2 sm:px-4 h-full z-20 shadow-md">
             <span className="flex h-2 w-2 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="font-extrabold text-emerald-400 font-brand uppercase tracking-wider text-[10px] sm:text-[11px] whitespace-nowrap">
+            <span className="font-extrabold text-emerald-400 font-brand uppercase tracking-wider text-[9.5px] sm:text-[11px] whitespace-nowrap">
               {t('nav.condition')}
             </span>
             <span className="hidden md:inline-flex items-center gap-1 text-[9px] bg-emerald-950/90 text-emerald-300 font-mono px-1.5 py-0.5 rounded border border-emerald-500/30 whitespace-nowrap">
@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Fixed Right Actions: Bilingual Mode Switcher & Emergency Action */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 bg-[#03130d] border-l border-emerald-500/30 px-2 sm:px-3 h-full z-20">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 bg-[#03130d] border-l border-emerald-500/30 px-1.5 sm:px-3 h-full z-20">
             {/* Bilingual Switcher in Top Bar */}
             <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-[10px] font-bold shadow-xs">
               <Globe className="h-2.5 w-2.5 text-emerald-400 shrink-0 mr-0.5" />
@@ -369,14 +369,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Brand Logo - Luxury Alpine Mark */}
           <button
             onClick={() => handleNavClick('explore')}
-            className="text-left transition-transform hover:scale-[1.01] cursor-pointer group shrink-0"
+            className="text-left transition-transform hover:scale-[1.01] cursor-pointer group min-w-0 shrink"
             aria-label="GunungReady Beranda"
           >
             <div className="hidden sm:block">
               <GunungReadyLogo size="md" variant="horizontal" theme="dark" showTagline={true} />
             </div>
-            <div className="block sm:hidden">
-              <GunungReadyLogo size="sm" variant="horizontal" theme="dark" showTagline={false} />
+            <div className="block sm:hidden max-w-full overflow-hidden">
+              <GunungReadyLogo size="sm" variant="horizontal" theme="dark" showTagline={false} className="max-w-full" />
             </div>
           </button>
 
@@ -605,7 +605,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {core.tektok && (
             <button
               onClick={() => handleNavClick('tektok')}
-              className="flex sm:hidden items-center gap-1 rounded-lg bg-orange-600 px-2 py-1 text-[10px] font-bold text-white shadow-xs whitespace-nowrap"
+              className="hidden min-[375px]:flex sm:hidden items-center gap-1 rounded-lg bg-orange-600 px-2 py-1 text-[10px] font-bold text-white shadow-xs whitespace-nowrap"
             >
               <Zap className="h-2.5 w-2.5 fill-current" />
               <span>{t('nav.tektok')}</span>

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useData } from '../GUIDE/DataContext';
 import { EShopItem, EShopCategory, JacketType } from '../data/eshopData';
 import { EShopImageSlider } from './EShopImageSlider';
+import { Pagination } from './Pagination';
 import {
   ShoppingBag,
   ExternalLink,
@@ -37,6 +38,8 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
   const [selectedBrand, setSelectedBrand] = useState<string>('Semua Brand');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'popular' | 'price_asc' | 'price_desc' | 'rating'>('popular');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(8);
   const [selectedItemForModal, setSelectedItemForModal] = useState<EShopItem | null>(null);
 
   // Filter and sort items
@@ -80,6 +83,15 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
       return (a.order || 99) - (b.order || 99) || (b.reviewsCount - a.reviewsCount);
     });
   }, [eshopItems, selectedCategory, selectedJacketType, selectedBrand, searchQuery, sortBy]);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedJacketType, selectedBrand, searchQuery, sortBy]);
+
+  const paginatedItems = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredItems.slice(start, start + pageSize);
+  }, [filteredItems, currentPage, pageSize]);
 
   // Format currency helper
   const formatIDR = (val: number) => {
@@ -375,185 +387,194 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filteredItems.map(item => {
-              // Calculate discount percentage if not already explicitly stated
-              const discountPct = item.discountPercent || (
-                item.originalPrice && item.originalPrice > item.price
-                  ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
-                  : 0
-              );
+          <>
+            <div id="eshop-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {paginatedItems.map(item => {
+                // Calculate discount percentage if not already explicitly stated
+                const discountPct = item.discountPercent || (
+                  item.originalPrice && item.originalPrice > item.price
+                    ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
+                    : 0
+                );
 
-              return (
-                <div
-                  key={item.id}
-                  className="group rounded-2xl bg-[#091a14] border border-emerald-500/20 hover:border-emerald-500/60 transition-all duration-300 flex flex-col overflow-hidden hover:shadow-xl hover:shadow-emerald-950/40"
-                >
-                  {/* Image & Badges Container with Auto-Slider */}
-                  <div className="relative w-full overflow-hidden bg-slate-950">
-                    <EShopImageSlider
-                      images={item.images && item.images.length > 0 ? item.images : [item.image]}
-                      fallbackImage={item.image}
-                      alt={item.name}
-                      sliderConfig={item.sliderConfig}
-                      aspectRatioClass="aspect-[4/3]"
-                      autoSlideIntervalMs={3500}
-                      showDots={true}
-                      showCounter={true}
-                      showCaption={true}
-                    />
+                return (
+                  <div
+                    key={item.id}
+                    className="group rounded-2xl bg-[#091a14] border border-emerald-500/20 hover:border-emerald-500/60 transition-all duration-300 flex flex-col overflow-hidden hover:shadow-xl hover:shadow-emerald-950/40 min-w-0"
+                  >
+                    {/* Image & Badges Container with Auto-Slider (top-right stays free for photo counter, bottom stays free for dots & captions) */}
+                    <div className="relative w-full overflow-hidden bg-slate-950">
+                      <EShopImageSlider
+                        images={item.images && item.images.length > 0 ? item.images : [item.image]}
+                        fallbackImage={item.image}
+                        alt={item.name}
+                        sliderConfig={item.sliderConfig}
+                        aspectRatioClass="aspect-[4/3]"
+                        autoSlideIntervalMs={3500}
+                        showDots={true}
+                        showCounter={true}
+                        showCaption={true}
+                      />
 
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none z-10" />
+                      {/* Gradient Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none z-10" />
 
-                    {/* Top Left: Brand Tag */}
-                    <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1 items-start pointer-events-none">
-                      <span className="px-2.5 py-1 rounded-lg bg-black/85 backdrop-blur-md text-emerald-300 border border-emerald-500/30 text-[10.5px] font-extrabold uppercase tracking-wide">
-                        {item.brand}
-                      </span>
-                      {item.badge && (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-sm">
-                          {item.badge}
+                      {/* Top Left: Brand, Promo Badge & Discount Tag (never collides with top-right 1/N counter) */}
+                      <div className="absolute top-2.5 left-2.5 right-16 z-20 flex flex-wrap gap-1 items-start pointer-events-none">
+                        <span className="px-2 py-0.5 rounded-lg bg-black/85 backdrop-blur-md text-emerald-300 border border-emerald-500/30 text-[10.5px] font-extrabold uppercase tracking-wide">
+                          {item.brand}
                         </span>
-                      )}
-                    </div>
-
-                    {/* Top Right: Persen Diskon Badge */}
-                    {discountPct > 0 && (
-                      <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
-                        <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-xs shadow-lg shadow-rose-950/80 flex items-center gap-1 border border-rose-400/40">
-                          <Tag className="h-3 w-3 shrink-0" />
-                          <span>Diskon {discountPct}%</span>
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Bottom Floating: Store Platform Badge & Rating */}
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between text-[10.5px] pointer-events-none">
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 font-mono font-semibold">
-                        <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
-                        <span className="truncate">{item.storePlatform}</span>
-                      </span>
-
-                      {/* Rating */}
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 text-amber-300 border border-amber-500/30 font-bold font-mono">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400 shrink-0" />
-                        <span>{item.rating.toFixed(1)}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Content Body */}
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3.5">
-                    <div className="space-y-1.5">
-                      {/* Jacket specific category badge or category label */}
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
-                        {item.jacketType ? (
-                          <span className="text-teal-300 font-semibold flex items-center gap-1">
-                            <Shirt className="h-3 w-3" />
-                            {item.jacketType}
-                          </span>
-                        ) : (
-                          <span className="text-emerald-400 font-semibold uppercase text-[10px] tracking-wider">
-                            {item.category.replace('_', ' ')}
+                        {discountPct > 0 && (
+                          <span className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-rose-600 to-red-600 text-white font-black text-[10.5px] shadow-md flex items-center gap-1 border border-rose-400/40">
+                            <Tag className="h-2.5 w-2.5 shrink-0" />
+                            <span>-{discountPct}%</span>
                           </span>
                         )}
-                        <span aria-hidden="true" className="text-slate-600">·</span>
-                        <span className="truncate text-slate-400">{item.reviewsCount} Ulasan</span>
-                      </div>
-
-                      {/* Product Name */}
-                      <h3 className="font-bold text-white text-sm line-clamp-2 group-hover:text-emerald-300 transition-colors">
-                        {item.name}
-                      </h3>
-
-                      {/* Type detail / short specs */}
-                      <p className="text-[11.5px] text-slate-300 line-clamp-1 font-mono text-emerald-300/80">
-                        {item.typeDetail}
-                      </p>
-
-                      {/* Specs Snippet */}
-                      <div className="pt-1 space-y-1">
-                        {item.specs.slice(0, 2).map((sp, idx) => (
-                          <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-400 line-clamp-1">
-                            <span className="text-emerald-400 shrink-0">✓</span>
-                            <span className="truncate">{sp}</span>
-                          </div>
-                        ))}
+                        {item.badge && (
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                            {item.badge}
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    {/* Price and CTA actions */}
-                    <div className="pt-2 border-t border-slate-800/80 space-y-3">
-                      <div className="flex items-baseline justify-between">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-black text-white font-mono">
-                              {formatIDR(item.price)}
-                            </span>
-                            {discountPct > 0 && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono">
-                                Hemat {discountPct}%
-                              </span>
-                            )}
-                          </div>
-                          {item.originalPrice && item.originalPrice > item.price && (
-                            <div className="text-[11px] text-slate-500 line-through font-mono">
-                              {formatIDR(item.originalPrice)}
-                            </div>
-                          )}
+                    {/* Card Content Body */}
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3.5">
+                      <div className="space-y-1.5">
+                        {/* Store Platform & Rating Row (cleanly below image so slider dots/captions never clip) */}
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10.5px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-950/90 text-emerald-300 border border-emerald-500/35 font-mono font-semibold min-w-0 truncate max-w-[70%]">
+                            <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                            <span className="truncate">{item.storePlatform}</span>
+                          </span>
+
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/70 text-amber-300 border border-amber-500/30 font-bold font-mono shrink-0">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400 shrink-0" />
+                            <span>{item.rating.toFixed(1)}</span>
+                          </span>
                         </div>
 
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                          item.inStock ? 'text-emerald-400 bg-emerald-950/80 border border-emerald-500/40' : 'text-rose-400 bg-rose-950/80 border border-rose-500/40'
-                        }`}>
-                          {item.inStock ? 'Ready Stock' : 'Pre-Order'}
-                        </span>
+                        {/* Jacket specific category badge or category label */}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-medium pt-0.5">
+                          {item.jacketType ? (
+                            <span className="text-teal-300 font-semibold flex items-center gap-1">
+                              <Shirt className="h-3 w-3 shrink-0" />
+                              <span>{item.jacketType}</span>
+                            </span>
+                          ) : (
+                            <span className="text-emerald-400 font-semibold uppercase text-[10px] tracking-wider">
+                              {item.category.replace('_', ' ')}
+                            </span>
+                          )}
+                          <span aria-hidden="true" className="text-slate-600">·</span>
+                          <span className="truncate text-slate-400">{item.reviewsCount} Ulasan</span>
+                        </div>
+
+                        {/* Product Name */}
+                        <h3 className="font-bold text-white text-sm line-clamp-2 group-hover:text-emerald-300 transition-colors leading-snug">
+                          {item.name}
+                        </h3>
+
+                        {/* Type detail / short specs */}
+                        <p className="text-[11.5px] line-clamp-1 font-mono text-emerald-300/80">
+                          {item.typeDetail}
+                        </p>
+
+                        {/* Specs Snippet */}
+                        <div className="pt-1 space-y-1">
+                          {item.specs.slice(0, 2).map((sp, idx) => (
+                            <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-400">
+                              <span className="text-emerald-400 shrink-0">✓</span>
+                              <span className="line-clamp-1">{sp}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
-                      {/* Action Buttons: Bersih & Bebas dari Tombol Admin Edit/Hapus */}
-                      <div className="grid grid-cols-2 gap-2 pt-0.5">
-                        <button
-                          onClick={() => setSelectedItemForModal(item)}
-                          className="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700/80 transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                        >
-                          <Info className="h-3.5 w-3.5 text-slate-400" />
-                          <span>Spek Lengkap</span>
-                        </button>
+                      {/* Price and CTA actions */}
+                      <div className="pt-2 border-t border-slate-800/80 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-base font-black text-white font-mono">
+                                {formatIDR(item.price)}
+                              </span>
+                              {discountPct > 0 && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono">
+                                  Hemat {discountPct}%
+                                </span>
+                              )}
+                            </div>
+                            {item.originalPrice && item.originalPrice > item.price && (
+                              <div className="text-[11px] text-slate-500 line-through font-mono">
+                                {formatIDR(item.originalPrice)}
+                              </div>
+                            )}
+                          </div>
 
-                        <a
-                          href={item.affiliateUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold transition-all shadow-md shadow-emerald-950/60 flex items-center justify-center gap-1.5 cursor-pointer group/btn"
-                          title={`Beli ${item.name} langsung di ${item.storePlatform}`}
-                        >
-                          <span>Beli di Toko</span>
-                          <ExternalLink className="h-3 w-3 shrink-0 group-hover/btn:translate-x-0.5 transition-transform" />
-                        </a>
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                            item.inStock ? 'text-emerald-400 bg-emerald-950/80 border border-emerald-500/40' : 'text-rose-400 bg-rose-950/80 border border-rose-500/40'
+                          }`}>
+                            {item.inStock ? 'Ready Stock' : 'Pre-Order'}
+                          </span>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="grid grid-cols-2 gap-2 pt-0.5">
+                          <button
+                            onClick={() => setSelectedItemForModal(item)}
+                            className="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700/80 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Info className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                            <span>Spek Lengkap</span>
+                          </button>
+
+                          <a
+                            href={item.affiliateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold transition-all shadow-md shadow-emerald-950/60 flex items-center justify-center gap-1.5 cursor-pointer group/btn"
+                            title={`Beli ${item.name} langsung di ${item.storePlatform}`}
+                          >
+                            <span>Beli di Toko</span>
+                            <ExternalLink className="h-3 w-3 shrink-0 group-hover/btn:translate-x-0.5 transition-transform" />
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredItems.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              pageSizeOptions={[8, 12, 16]}
+              onPageSizeChange={setPageSize}
+              theme="dark"
+              itemLabel="produk"
+              scrollTargetId="eshop-grid"
+            />
+          </>
         )}
 
         {/* 7. Quick View / Spec Modal */}
         {selectedItemForModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in overflow-y-auto">
-            <div className="bg-[#081a14] border border-emerald-500/40 rounded-3xl p-5 sm:p-7 max-w-2xl w-full shadow-2xl space-y-5 my-6 text-left relative">
+            <div className="bg-[#081a14] border border-emerald-500/40 rounded-3xl p-4 sm:p-7 max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl space-y-5 my-4 text-left relative">
               <button
                 onClick={() => setSelectedItemForModal(null)}
-                className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+                className="absolute top-3.5 right-3.5 z-30 p-2 text-slate-300 hover:text-white rounded-xl bg-black/40 hover:bg-slate-800 transition-colors cursor-pointer"
                 aria-label="Tutup"
               >
                 <X className="h-5 w-5" />
               </button>
 
               {/* Modal Content Header */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-start">
                 {/* Image Slider */}
                 <div className="sm:col-span-5 rounded-2xl overflow-hidden aspect-square bg-slate-950 border border-slate-800 relative">
                   <EShopImageSlider
@@ -579,8 +600,8 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
                 </div>
 
                 {/* Main Details */}
-                <div className="sm:col-span-7 space-y-2.5">
-                  <div className="flex items-center gap-2">
+                <div className="sm:col-span-7 space-y-2.5 sm:pr-8">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold text-[11px] border border-emerald-500/40">
                       {selectedItemForModal.brand}
                     </span>
@@ -653,10 +674,10 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
               </div>
 
               {/* Action */}
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex flex-wrap-reverse sm:flex-nowrap items-center justify-end gap-2.5 sm:gap-3 pt-2">
                 <button
                   onClick={() => setSelectedItemForModal(null)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -664,10 +685,10 @@ export const EShopExplorer: React.FC<EShopExplorerProps> = ({ initialCategory = 
                   href={selectedItemForModal.affiliateUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-xs shadow-lg shadow-emerald-950/70 flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-xs shadow-lg shadow-emerald-950/70 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Beli Sekarang di {selectedItemForModal.storePlatform}</span>
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-4 w-4 shrink-0" />
                 </a>
               </div>
             </div>

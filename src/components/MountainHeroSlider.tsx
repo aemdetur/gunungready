@@ -78,18 +78,18 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
     setCycleKey((k) => k + 1);
   }, [activeSlides.length]);
 
-  // Height / Aspect ratio class
+  // Height / Aspect ratio class (mobile uses proportional 16:10 so wide photos aren't cropped sideways; sm+ uses configured sliderHeight)
   const heightClass = useMemo(() => {
     switch (heroSliderConfig.sliderHeight) {
       case 'compact':
-        return 'h-[320px] sm:h-[380px] md:h-[420px] lg:h-[460px]';
+        return 'aspect-[16/10] sm:aspect-auto sm:h-[380px] md:h-[420px] lg:h-[460px]';
       case 'cinematic':
-        return 'h-[460px] sm:h-[540px] md:h-[600px] lg:h-[660px]';
+        return 'aspect-[16/10] sm:aspect-auto sm:h-[540px] md:h-[600px] lg:h-[660px]';
       case 'ultrawide':
-        return 'aspect-[21/9] min-h-[340px] max-h-[640px]';
+        return 'aspect-[16/10] sm:aspect-[21/9] sm:min-h-[340px] sm:max-h-[640px]';
       case 'standard':
       default:
-        return 'h-[360px] sm:h-[440px] md:h-[500px] lg:h-[540px]';
+        return 'aspect-[16/10] sm:aspect-auto sm:h-[440px] md:h-[500px] lg:h-[540px]';
     }
   }, [heroSliderConfig.sliderHeight]);
 
@@ -110,14 +110,14 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
 
   return (
     <div
-      className="relative w-full overflow-hidden rounded-3xl border border-emerald-500/25 bg-black shadow-2xl group select-none"
+      className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-emerald-500/25 bg-[#04120c] shadow-2xl group select-none"
       role="region"
       aria-label="Slider Hero Informasi Gunung Indonesia"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Slide Frame with dynamic height */}
-      <div className={`relative ${heightClass} w-full overflow-hidden`}>
+      {/* Slide Frame with responsive height */}
+      <div className={`relative ${heightClass} w-full overflow-hidden bg-black`}>
           {activeSlides.map((slide, idx) => {
             const isActive = idx === currentSlideIndex;
 
@@ -171,7 +171,7 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
                     heroSliderConfig.objectFit === 'contain'
                       ? 'object-contain bg-black'
                       : 'object-cover object-center'
-                  } filter brightness-[0.92] contrast-[1.04] ${
+                  } filter brightness-[0.94] contrast-[1.04] ${
                     heroSliderConfig.animationType === 'ken-burns' && isActive
                       ? 'animate-ken-burns'
                       : ''
@@ -179,19 +179,19 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
                 />
 
                 {/* Subtle edge vignette gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25 pointer-events-none" />
 
-                {/* Text Information Overlay (When enabled in config) */}
+                {/* Text Information Overlay on Tablet/Desktop (Hidden on narrow mobile so image & text don't clip) */}
                 {heroSliderConfig.showTextOverlay && (
                   <div
-                    className={`absolute z-20 ${
+                    className={`hidden sm:flex absolute z-20 ${
                       heroSliderConfig.textPosition === 'center'
-                        ? 'inset-0 flex flex-col justify-center items-center text-center p-6 sm:p-10'
+                        ? 'inset-0 flex-col justify-center items-center text-center p-8 sm:p-10'
                         : heroSliderConfig.textPosition === 'bottom-center'
-                        ? 'bottom-8 sm:bottom-12 left-0 right-0 flex flex-col items-center text-center px-6 max-w-2xl mx-auto'
+                        ? 'bottom-10 sm:bottom-12 left-0 right-0 flex-col items-center text-center px-6 max-w-2xl mx-auto'
                         : heroSliderConfig.textPosition === 'top-left'
-                        ? 'top-8 sm:top-12 left-6 sm:left-10 max-w-xl text-left'
-                        : 'bottom-8 sm:bottom-12 left-5 sm:left-10 max-w-xl text-left'
+                        ? 'top-10 sm:top-12 left-8 sm:left-10 max-w-xl flex-col text-left'
+                        : 'bottom-10 sm:bottom-12 left-8 sm:left-10 max-w-xl flex-col text-left'
                     }`}
                   >
                     <div
@@ -257,6 +257,20 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
             );
           })}
 
+          {/* Mobile badge pill at top-left of image (clean, non-overlapping) */}
+          {heroSliderConfig.showTextOverlay && currentSlide?.badge && (
+            <div className="sm:hidden absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider font-brand shadow-md truncate max-w-[85%] ${
+                  currentSlide.badgeColor || 'bg-emerald-500 text-slate-950'
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 animate-ping" />
+                <span className="truncate">{currentSlide.badge}</span>
+              </span>
+            </div>
+          )}
+
           {/* Minimal Navigation Arrows (Toggleable in Config) */}
           {heroSliderConfig.showArrows && activeSlides.length > 1 && (
             <>
@@ -264,25 +278,25 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Foto Sebelumnya"
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer opacity-75 group-hover:opacity-100 shadow-xl"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer opacity-85 sm:opacity-75 group-hover:opacity-100 shadow-xl"
               >
-                <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+                <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6" />
               </button>
 
               <button
                 type="button"
                 onClick={handleNext}
                 aria-label="Foto Berikutnya"
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer opacity-75 group-hover:opacity-100 shadow-xl"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-8 w-8 sm:h-11 sm:w-11 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer opacity-85 sm:opacity-75 group-hover:opacity-100 shadow-xl"
               >
-                <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+                <ChevronRight className="h-4 w-4 sm:h-6 sm:w-6" />
               </button>
             </>
           )}
 
           {/* Bottom Minimal Indicator Pills with Progress Bar */}
           {heroSliderConfig.showIndicators && activeSlides.length > 1 && (
-            <div className="absolute bottom-4 left-0 right-0 z-20 flex justify-center items-center gap-2">
+            <div className="absolute bottom-2.5 sm:bottom-4 left-0 right-0 z-20 flex justify-center items-center gap-1.5 sm:gap-2">
               {activeSlides.map((slide, idx) => {
                 const isActive = idx === currentSlideIndex;
                 return (
@@ -312,6 +326,38 @@ export const MountainHeroSlider: React.FC<MountainHeroSliderProps> = ({
             </div>
           )}
         </div>
-      </div>
+
+      {/* Mobile-only slide info panel below photo so image and text never clip or collide */}
+      {heroSliderConfig.showTextOverlay && currentSlide && (
+        <div className="sm:hidden p-4 bg-gradient-to-b from-[#04160e] to-[#020c08] border-t border-emerald-500/20 space-y-2">
+          <h2 className="text-lg font-black text-white font-brand leading-snug">
+            {currentSlide.name}
+          </h2>
+          {currentSlide.subtitle && (
+            <p className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+              <span>{currentSlide.subtitle}</span>
+            </p>
+          )}
+          {currentSlide.description && (
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {currentSlide.description}
+            </p>
+          )}
+          {currentSlide.actionText && currentSlide.actionType !== 'none' && (
+            <div className="pt-1.5">
+              <button
+                type="button"
+                onClick={() => handleActionClick(currentSlide)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-slate-950 font-black text-xs font-brand uppercase tracking-wider shadow-lg cursor-pointer"
+              >
+                <span>{currentSlide.actionText}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 };

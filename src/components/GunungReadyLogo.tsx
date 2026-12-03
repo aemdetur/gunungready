@@ -350,23 +350,23 @@ export const GunungReadyLogo: React.FC<LogoProps> = ({
   // 4. Horizontal Layout (Navbar & Footer)
   return (
     <div
-      className={`inline-flex items-center ${dim.gap} group cursor-pointer text-left select-none relative overflow-hidden ${lockupPlateClass} ${className}`}
+      className={`inline-flex items-center max-w-full min-w-0 ${dim.gap} group cursor-pointer text-left select-none relative overflow-hidden ${lockupPlateClass} ${className}`}
     >
       {CompactLogoEmblem}
 
       {config.showBrandText && (config.brandPrimary || config.brandSecondary) && (
-        <div className="flex flex-col justify-center relative z-10">
+        <div className="flex flex-col justify-center relative z-10 min-w-0">
           <div
-            className={`${dim.title} font-['Outfit',_'Plus_Jakarta_Sans',_sans-serif] font-black tracking-[-0.01em] uppercase leading-none flex items-baseline`}
+            className={`${dim.title} font-['Outfit',_'Plus_Jakarta_Sans',_sans-serif] font-black tracking-[-0.01em] uppercase leading-none flex items-baseline flex-wrap`}
           >
             {config.brandPrimary && (
-              <span className={`${primaryWordmarkClass} select-none font-black`} style={textStrokeStyle}>
+              <span className={`${primaryWordmarkClass} select-none font-black truncate max-w-full`} style={textStrokeStyle}>
                 {config.brandPrimary}
               </span>
             )}
             {config.brandSecondary && (
               <span
-                className={`${secondaryWordmarkClass} ${config.brandPrimary ? 'ml-1.5' : ''} select-none font-black`}
+                className={`${secondaryWordmarkClass} ${config.brandPrimary ? 'ml-1.5' : ''} select-none font-black truncate max-w-full`}
                 style={textStrokeStyle}
               >
                 {config.brandSecondary}
@@ -376,7 +376,7 @@ export const GunungReadyLogo: React.FC<LogoProps> = ({
 
           {effectiveShowTagline && resolvedTagline && (
             <p
-              className={`mt-1 font-['Outfit',_'Plus_Jakarta_Sans',_sans-serif] font-semibold uppercase ${taglineClass} leading-none ${dim.tag} tracking-[0.16em] sm:tracking-[0.19em] whitespace-nowrap`}
+              className={`mt-1 font-['Outfit',_'Plus_Jakarta_Sans',_sans-serif] font-semibold uppercase ${taglineClass} leading-none ${dim.tag} tracking-[0.12em] sm:tracking-[0.19em] truncate max-w-full`}
             >
               {resolvedTagline}
             </p>

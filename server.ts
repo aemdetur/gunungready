@@ -45,7 +45,7 @@ const ADMIN_AI_RESPONSE_SCHEMA = {
           type: {
             type: Type.STRING,
             description:
-              'Jenis aksi: "toggle_core_feature" | "add_custom_feature" | "remove_custom_feature" | "update_logo_config" | "update_social_config" | "update_site_announcement" | "select_theme_preset"'
+              'Jenis aksi: "toggle_core_feature" | "add_custom_feature" | "remove_custom_feature" | "update_logo_config" | "update_social_config" | "update_site_announcement" | "select_theme_preset" | "create_blog_post" | "add_eshop_product"'
           },
           description: {
             type: Type.STRING,
@@ -172,6 +172,90 @@ const ADMIN_AI_RESPONSE_SCHEMA = {
               }
             },
             required: ['menuTitle', 'icon', 'accentColor', 'heroTitle', 'heroSubtitle', 'blocks']
+          },
+          blogPost: {
+            type: Type.OBJECT,
+            description: 'Untuk create_blog_post: data artikel atau berita gunung baru yang akan langsung diterbitkan ke menu Blog.',
+            properties: {
+              title: { type: Type.STRING, description: 'Judul berita/artikel yang informatif & menarik.' },
+              category: {
+                type: Type.STRING,
+                description: '"karhutla" | "mitos" | "fakta" | "sejarah" | "flora_fauna" | "tips"'
+              },
+              mountainId: {
+                type: Type.STRING,
+                description: 'ID gunung terkait dari currentState.availableMountains jika relevan (atau kosong).'
+              },
+              mountainName: {
+                type: Type.STRING,
+                description: 'Nama gunung & provinsi terkait jika relevan.'
+              },
+              summary: {
+                type: Type.STRING,
+                description: 'Ringkasan 1-2 kalimat padat (80-220 karakter).'
+              },
+              content: {
+                type: Type.STRING,
+                description:
+                  'Isi lengkap berita/artikel format Markdown rapi (gunakan subjudul ###, pemisah ---, poin daftar bernomor/bullet, dan paragraf informatif).'
+              },
+              coverImage: {
+                type: Type.STRING,
+                description: 'Path lokal /images/mountains/<nama>.jpg atau URL gambar HTTPS valid.'
+              },
+              author: { type: Type.STRING, description: 'Nama penulis/redaksi, default "Tim Redaksi GunungReady".' },
+              readTimeMinutes: { type: Type.NUMBER, description: 'Estimasi waktu baca 2-12 menit.' },
+              tags: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '3 sampai 5 kata kunci artikel.'
+              },
+              isFeatured: { type: Type.BOOLEAN, description: 'Tandai sebagai berita utama (true/false).' }
+            },
+            required: ['title', 'category', 'summary', 'content']
+          },
+          eshopProduct: {
+            type: Type.OBJECT,
+            description: 'Untuk add_eshop_product: produk perlengkapan pendakian baru untuk ditambahkan ke menu eShop Gear.',
+            properties: {
+              name: { type: Type.STRING, description: 'Nama produk gear outdoor lengkap.' },
+              brand: {
+                type: Type.STRING,
+                description: 'Merek produk (prioritaskan dari currentState.availableEshopBrands atau merek yang diminta admin).'
+              },
+              category: {
+                type: Type.STRING,
+                description:
+                  'ID kategori eShop dari currentState.availableEshopCategories: "backpack" | "jacket" | "sepatu" | "tenda" | "tracking_pole" | "topi" | "accessories" atau ID baru jika diminta.'
+              },
+              categoryLabel: { type: Type.STRING, description: 'Label kategori jika membuat kategori baru.' },
+              jacketType: {
+                type: Type.STRING,
+                description:
+                  'Opsional jika category="jacket": "Waterproof Hardshell" | "Windproof Windbreaker" | "Down Jacket (Bulu Angsa)" | "Thermal Fleece" | "Softshell All-Weather"'
+              },
+              typeDetail: { type: Type.STRING, description: 'Tagline teknis ringkas 4-10 kata.' },
+              price: { type: Type.NUMBER, description: 'Harga jual dalam Rupiah (angka bulat, misal 495000).' },
+              originalPrice: { type: Type.NUMBER, description: 'Harga sebelum diskon dalam Rupiah (opsional).' },
+              discountPercent: { type: Type.NUMBER, description: 'Persentase diskon 0-70 (opsional).' },
+              rating: { type: Type.NUMBER, description: 'Rating produk 4.0 sampai 5.0.' },
+              reviewsCount: { type: Type.NUMBER, description: 'Jumlah ulasan realistis, misal 150.' },
+              image: { type: Type.STRING, description: 'URL gambar produk HTTPS valid.' },
+              badge: { type: Type.STRING, description: 'Lencana singkat opsional misal "🔥 Produk Baru" atau "⭐ Best Value".' },
+              description: { type: Type.STRING, description: 'Deskripsi lengkap manfaat & ketangguhan produk di gunung.' },
+              specs: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '3 sampai 5 poin spesifikasi teknis produk.'
+              },
+              affiliateUrl: { type: Type.STRING, description: 'URL toko resmi/afiliasi https:// yang valid.' },
+              storePlatform: {
+                type: Type.STRING,
+                description: '"Shopee Official" | "Tokopedia Official" | "Brand Official Store" | "Lazada Mall"'
+              },
+              inStock: { type: Type.BOOLEAN, description: 'Status stok tersedia (default true).' }
+            },
+            required: ['name', 'brand', 'category', 'typeDetail', 'price', 'description', 'specs', 'storePlatform']
           }
         },
         required: ['type', 'description']
@@ -237,11 +321,24 @@ Tugasmu adalah menerjemahkan perintah bahasa alami dari Admin menjadi rencana ak
 6. PENGATURAN BANNER PENGUMUMAN ATAS WEBSITE (action type: "update_site_announcement")
 7. PENGATURAN TEMA APLIKASI (action type: "select_theme_preset")
    Preset valid: "alpine-emerald", "volcanic-magma", "midnight-glacier", "golden-savana", "cyber-trail", "nordic-slate", "blue-fire-ijen".
+8. PEMBUATAN & PUBLIKASI POSTING BERITA / ARTIKEL BLOG (action type: "create_blog_post")
+   Buat posting berita atau artikel pendakian berkualitas tinggi berbahasa Indonesia (format Markdown lengkap: subjudul ###, pemisah ---, poin bernomor/bullet, fakta lapangan akurat).
+   - Pilih category yang paling tepat dari: "karhutla", "mitos", "fakta", "sejarah", "flora_fauna", "tips".
+   - Jika membahas gunung tertentu, isi mountainId dari currentState.availableMountains.
+   - Jika admin tidak memberikan link coverImage, pilih gambar gunung lokal seperti "/images/mountains/rinjani.jpg", "/images/mountains/semeru.jpg", "/images/mountains/bromo.jpg", "/images/mountains/merbabu.jpg", "/images/mountains/lawu.jpg", "/images/mountains/arjuno.jpg", "/images/mountains/prau.jpg", atau kosongkan agar sistem memilih foto terverifikasi otomatis.
+   - Pastikan coreFeatures.blog tetap aktif jika admin meminta mempublikasikan berita baru.
+9. PENAMBAHAN PRODUK OUTDOOR KE ESHOP (action type: "add_eshop_product")
+   Buat entri produk perlengkapan gunung yang realistis dan siap tampil di eShop Gear:
+   - Gunakan harga Rupiah wajar (misal 65000 - 4500000). Jika ada originalPrice, pastikan originalPrice > price dan hitung discountPercent dengan tepat.
+   - Pilih category yang sesuai dari currentState.availableEshopCategories (atau isi categoryLabel jika admin meminta kategori baru).
+   - Untuk jaket (category="jacket"), isi jacketType dengan salah satu nilai valid.
+   - Gunakan URL resmi https:// untuk affiliateUrl (misal https://shopee.co.id/areioutdoorgear.id, https://shopee.co.id/eigeradventureofficial, https://shopee.co.id/consinaofficial, https://shopee.co.id/naturehikeofficial, atau URL toko yang diberikan admin).
+   - Untuk image, jangan mengarang URL acak — gunakan URL gambar yang diberikan admin jika ada, atau kosongkan agar aplikasi memakai foto katalog terverifikasi sesuai kategorinya.
 
 Aturan penting:
 - Jawab selalu dalam Bahasa Indonesia yang ringkas, jelas, dan profesional.
 - Hanya buat aksi yang benar-benar diminta admin. Jika admin hanya bertanya/konsultasi tanpa meminta perubahan, kembalikan actions: [] dan berikan saran konkret di field reply.
-- Jangan membuat tautan berbahaya. Gunakan URL https:// yang valid jika mengisi socialPatch.url.
+- Jangan membuat tautan berbahaya. Gunakan URL https:// yang valid jika mengisi socialPatch.url atau eshopProduct.affiliateUrl.
 - Jika admin meminta "aktifkan semua fitur" atau "tampilkan semua menu", hasilkan toggle_core_feature enabled: true untuk fitur yang saat ini nonaktif.`;
 
       const userContent = `STATUS APLIKASI SAAT INI (JSON):

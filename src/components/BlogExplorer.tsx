@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { BlogPost, BlogCategory, BLOG_CATEGORIES } from '../data/blogPosts';
 import { DailySafetyTipCard } from './DailySafetyTipCard';
+import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -82,6 +83,8 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(6);
   const [readingPost, setReadingPost] = useState<BlogPost | null>(null);
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [fontSizeLevel, setFontSizeLevel] = useState<'normal' | 'large'>('normal');
@@ -105,6 +108,15 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
       return matchCategory && matchSearch;
     });
   }, [blogPosts, selectedCategory, searchQuery]);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchQuery]);
+
+  const paginatedPosts = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredPosts.slice(start, start + pageSize);
+  }, [filteredPosts, currentPage, pageSize]);
 
   // Featured post (either flagged as isFeatured or the first post)
   const featuredPost = useMemo(() => {
@@ -249,7 +261,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
           <div className="relative rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 via-[#041a10] to-black overflow-hidden shadow-2xl group">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
               {/* Image Col (7 cols) */}
-              <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto min-h-[300px] overflow-hidden">
+              <div className="lg:col-span-7 relative aspect-[16/10] sm:aspect-video lg:aspect-auto lg:min-h-[320px] overflow-hidden">
                 <img
                   src={featuredPost.coverImage}
                   alt={featuredPost.title}
@@ -260,7 +272,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#041a10] via-[#041a10]/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#041a10]" />
-                <div className="absolute top-4 left-4 flex items-center gap-2">
+                <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="px-2.5 py-1 rounded-full bg-orange-600/90 text-white text-[10px] font-black uppercase tracking-wider font-brand shadow-md">
                     ★ Artikel Pilihan
                   </span>
@@ -304,8 +316,8 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-emerald-900/40 flex items-center justify-between">
-                  <span className="text-xs text-slate-400 font-medium truncate max-w-[150px]">
+                <div className="pt-4 border-t border-emerald-900/40 flex flex-wrap items-center justify-between gap-2.5">
+                  <span className="text-xs text-slate-400 font-medium min-w-0 flex-1 truncate">
                     Oleh: <strong className="text-slate-200">{featuredPost.author}</strong>
                   </span>
 
@@ -314,7 +326,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
                       setReadingPost(featuredPost);
                       setScrollProgress(0);
                     }}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider font-brand transition-all hover:scale-105 cursor-pointer shadow-md shadow-emerald-950/60"
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider font-brand transition-all hover:scale-105 cursor-pointer shadow-md shadow-emerald-950/60 shrink-0"
                   >
                     <span>Baca Lengkap</span>
                     <ArrowRight className="h-4 w-4" />
@@ -326,7 +338,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
         )}
 
         {/* Article Grid Header */}
-        <div className="flex items-center justify-between border-b border-emerald-950/60 pb-3">
+        <div id="blog-grid" className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-950/60 pb-3">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-emerald-400" />
             <h2 className="text-lg font-black text-white font-brand">
@@ -360,85 +372,99 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPosts.map((post) => {
-              const catMeta = getCategoryMeta(post.category);
-              return (
-                <article
-                  key={post.id}
-                  onClick={() => {
-                    setReadingPost(post);
-                    setScrollProgress(0);
-                  }}
-                  className="rounded-2xl border border-emerald-900/50 bg-[#061912]/80 hover:bg-[#072017] transition-all hover:border-emerald-500/40 hover:-translate-y-1 shadow-lg hover:shadow-2xl hover:shadow-black/60 flex flex-col justify-between overflow-hidden cursor-pointer group"
-                >
-                  {/* Thumbnail Cover */}
-                  <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
-                    <img
-                      src={post.coverImage}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80';
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#061912] via-transparent to-transparent opacity-80" />
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {paginatedPosts.map((post) => {
+                const catMeta = getCategoryMeta(post.category);
+                return (
+                  <article
+                    key={post.id}
+                    onClick={() => {
+                      setReadingPost(post);
+                      setScrollProgress(0);
+                    }}
+                    className="rounded-2xl border border-emerald-900/50 bg-[#061912]/80 hover:bg-[#072017] transition-all hover:border-emerald-500/40 hover:-translate-y-1 shadow-lg hover:shadow-2xl hover:shadow-black/60 flex flex-col justify-between overflow-hidden cursor-pointer group min-w-0"
+                  >
+                    {/* Thumbnail Cover */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                      <img
+                        src={post.coverImage}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80';
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#061912] via-transparent to-black/25 opacity-85" />
 
-                    {/* Category Badge */}
-                    <div className="absolute top-3 left-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border backdrop-blur-md shadow-sm ${catMeta.badgeBg}`}
-                      >
-                        {post.categoryLabel}
-                      </span>
+                      {/* Category Badge */}
+                      <div className="absolute top-2.5 left-2.5 right-14 flex items-center pointer-events-none">
+                        <span
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border backdrop-blur-md shadow-sm truncate max-w-full ${catMeta.badgeBg}`}
+                        >
+                          {post.categoryLabel}
+                        </span>
+                      </div>
+
+                      {/* Read Time Badge */}
+                      <div className="absolute top-2.5 right-2.5">
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono text-slate-200 bg-black/65 backdrop-blur-md border border-white/10 flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-amber-400" />
+                          <span>{post.readTimeMinutes}m</span>
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Read Time Badge */}
-                    <div className="absolute top-3 right-3">
-                      <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono text-slate-200 bg-black/60 backdrop-blur-md border border-white/10 flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-amber-400" />
-                        <span>{post.readTimeMinutes}m</span>
-                      </span>
+                    {/* Body Content */}
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div className="space-y-2">
+                        {/* Mountain tag */}
+                        {post.mountainName && (
+                          <div className="flex items-center gap-1 text-[11px] text-emerald-400 font-medium truncate">
+                            <MountainIcon className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{post.mountainName}</span>
+                          </div>
+                        )}
+
+                        <h3 className="text-base font-extrabold text-white group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug">
+                          {post.title}
+                        </h3>
+
+                        <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+                          {post.summary}
+                        </p>
+                      </div>
+
+                      {/* Card Footer */}
+                      <div className="pt-3 border-t border-emerald-900/40 flex items-center justify-between gap-2 text-xs">
+                        <span className="text-[11px] text-slate-400 truncate min-w-0 flex-1">
+                          {post.author}
+                        </span>
+
+                        <span className="text-emerald-400 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform text-[11px] shrink-0">
+                          <span>Baca</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  </article>
+                );
+              })}
+            </div>
 
-                  {/* Body Content */}
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                    <div className="space-y-2">
-                      {/* Mountain tag */}
-                      {post.mountainName && (
-                        <div className="flex items-center gap-1 text-[11px] text-emerald-400 font-medium truncate">
-                          <MountainIcon className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{post.mountainName}</span>
-                        </div>
-                      )}
-
-                      <h3 className="text-base font-extrabold text-white group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug">
-                        {post.title}
-                      </h3>
-
-                      <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
-                        {post.summary}
-                      </p>
-                    </div>
-
-                    {/* Card Footer */}
-                    <div className="pt-3 border-t border-emerald-900/40 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-slate-400 truncate max-w-[140px]">
-                        {post.author}
-                      </span>
-
-                      <span className="text-emerald-400 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform text-[11px]">
-                        <span>Baca</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredPosts.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              pageSizeOptions={[6, 9, 12]}
+              onPageSizeChange={setPageSize}
+              theme="dark"
+              itemLabel={language === 'en' ? 'articles' : 'artikel'}
+              scrollTargetId="blog-grid"
+            />
+          </>
         )}
       </main>
 
@@ -456,27 +482,27 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
             </div>
 
             {/* Sticky Editorial Header Navigation */}
-            <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-emerald-900/60 bg-[#04150d]/95 backdrop-blur-md z-20">
-              <div className="flex items-center gap-2 sm:gap-3 truncate pr-2">
+            <header className="shrink-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-3 border-b border-emerald-900/60 bg-[#04150d]/95 backdrop-blur-md z-20">
+              <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 pr-1">
                 <button
                   onClick={() => setReadingPost(null)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-slate-400 hover:text-white hover:bg-emerald-950/60 transition-colors text-xs font-semibold cursor-pointer shrink-0"
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl text-slate-400 hover:text-white hover:bg-emerald-950/60 transition-colors text-xs font-semibold cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span className="hidden sm:inline">Daftar Blog</span>
                 </button>
 
-                <div className="h-4 w-px bg-emerald-900/80 hidden sm:block" />
+                <div className="h-4 w-px bg-emerald-900/80 hidden sm:block shrink-0" />
 
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border truncate max-w-[140px] sm:max-w-none shrink-0 ${
                     getCategoryMeta(readingPost.category).badgeBg
                   }`}
                 >
                   {readingPost.categoryLabel}
                 </span>
 
-                <span className="text-xs text-slate-300 font-medium truncate max-w-xs md:max-w-md hidden sm:inline">
+                <span className="text-xs text-slate-300 font-medium truncate hidden sm:inline">
                   {readingPost.title}
                 </span>
               </div>

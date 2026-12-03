@@ -19,6 +19,7 @@ import {
   Filter
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { Pagination } from './Pagination';
 import {
   VisitorFeedbackEntry,
   getVisitorFeedbackList,
@@ -83,6 +84,8 @@ export const VisitorFeedbackSection: React.FC = () => {
   // Filter & search state for guestbook list
   const [filterRating, setFilterRating] = useState<number | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(5);
 
   // Form fields
   const [name, setName] = useState('');
@@ -170,6 +173,15 @@ export const VisitorFeedbackSection: React.FC = () => {
       );
     });
   }, [entries, filterRating, searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterRating, searchQuery]);
+
+  const paginatedEntries = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredEntries.slice(start, start + pageSize);
+  }, [filteredEntries, currentPage, pageSize]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -317,6 +329,7 @@ export const VisitorFeedbackSection: React.FC = () => {
     setCooldownSec(getRemainingCooldownSeconds());
     setFilterRating('all');
     setSearchQuery('');
+    setCurrentPage(1);
 
     setSuccessMessage(
       isEn
@@ -376,7 +389,7 @@ export const VisitorFeedbackSection: React.FC = () => {
           </div>
 
           {/* Quick Rating Summary Pill */}
-          <div className="flex items-center gap-4 rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 p-4 sm:p-5 shrink-0 self-start lg:self-center">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 p-4 sm:p-5 shrink-0 self-start lg:self-center w-full sm:w-auto">
             <div className="text-center">
               <div className="text-3xl sm:text-4xl font-black text-amber-400 font-mono leading-none">
                 {ratingStats.average > 0 ? ratingStats.average.toFixed(1) : '0.0'}
@@ -814,24 +827,25 @@ export const VisitorFeedbackSection: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="space-y-3.5">
-              {filteredEntries.map((item) => {
-                const isLiked = likedIds.has(item.id);
-                const isJustAdded = recentlyAddedId === item.id;
-                const safeIg = normalizeInstagramHandle(item.instagram);
-                const hasValidIg = Boolean(safeIg && isValidInstagramHandle(safeIg));
+            <>
+              <div id="visitor-feedback-list" className="space-y-3.5">
+                {paginatedEntries.map((item) => {
+                  const isLiked = likedIds.has(item.id);
+                  const isJustAdded = recentlyAddedId === item.id;
+                  const safeIg = normalizeInstagramHandle(item.instagram);
+                  const hasValidIg = Boolean(safeIg && isValidInstagramHandle(safeIg));
 
-                return (
-                  <article
-                    key={item.id}
-                    className={`rounded-2xl p-4 sm:p-5 border transition-all ${
-                      isJustAdded
-                        ? 'bg-emerald-950/60 border-emerald-400 ring-2 ring-emerald-400/40 shadow-lg'
-                        : 'bg-[#061811]/90 border-white/10 hover:border-emerald-500/30'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                  return (
+                    <article
+                      key={item.id}
+                      className={`rounded-2xl p-4 sm:p-5 border transition-all ${
+                        isJustAdded
+                          ? 'bg-emerald-950/60 border-emerald-400 ring-2 ring-emerald-400/40 shadow-lg'
+                          : 'bg-[#061811]/90 border-white/10 hover:border-emerald-500/30'
+                      }`}
+                    >
+                      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600/30 to-teal-700/40 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-black text-xs font-brand shrink-0">
                           {getInitials(item.name)}
                         </div>
@@ -922,10 +936,23 @@ export const VisitorFeedbackSection: React.FC = () => {
                         <span className="font-mono">({item.helpfulCount || 0})</span>
                       </button>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredEntries.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                pageSizeOptions={[5, 10, 15]}
+                onPageSizeChange={setPageSize}
+                theme="dark"
+                itemLabel={isEn ? 'reviews' : 'ulasan'}
+                scrollTargetId="visitor-feedback-list"
+              />
+            </>
           )}
         </div>
       </div>

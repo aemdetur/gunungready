@@ -187,7 +187,7 @@ export const EShopImageSlider: React.FC<EShopImageSliderProps> = ({
           type="button"
           onClick={goToPrev}
           aria-label="Foto Sebelumnya"
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-200 cursor-pointer shadow-md active:scale-95 hover:scale-105"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 sm:opacity-0 sm:group-hover/slider:opacity-100 transition-all duration-200 cursor-pointer shadow-md active:scale-95 hover:scale-105"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -199,7 +199,7 @@ export const EShopImageSlider: React.FC<EShopImageSliderProps> = ({
           type="button"
           onClick={goToNext}
           aria-label="Foto Berikutnya"
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-200 cursor-pointer shadow-md active:scale-95 hover:scale-105"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center opacity-75 sm:opacity-0 sm:group-hover/slider:opacity-100 transition-all duration-200 cursor-pointer shadow-md active:scale-95 hover:scale-105"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
