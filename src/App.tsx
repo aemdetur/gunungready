@@ -189,7 +189,6 @@ function MainApp() {
   };
 
   return (
-    <LanguageProvider>
       <div
         className="min-h-screen w-full max-w-full overflow-x-hidden text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950 transition-colors duration-300"
         style={{
@@ -272,7 +271,6 @@ function MainApp() {
         {/* Invisible Backsound */}
         <InvisibleBacksound />
       </div>
-    </LanguageProvider>
   );
 }
 
@@ -280,7 +278,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <DataProvider>
-        <MainApp />
+        <LanguageProvider>
+          <MainApp />
+        </LanguageProvider>
       </DataProvider>
     </ThemeProvider>
   );
