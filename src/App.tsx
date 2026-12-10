@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { MountainExplorer } from './components/MountainExplorer';
@@ -281,6 +282,7 @@ export default function App() {
     <ThemeProvider>
       <DataProvider>
         <MainApp />
+        <Analytics />
       </DataProvider>
     </ThemeProvider>
   );
