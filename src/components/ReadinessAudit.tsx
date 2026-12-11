@@ -13,6 +13,7 @@ import {
   Info
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 import { useData } from '../GUIDE/DataContext';
 
 interface ReadinessAuditProps {
@@ -58,7 +59,7 @@ export const ReadinessAudit: React.FC<ReadinessAuditProps> = ({
     setIsSubmitted(false);
   };
 
-  const handleCopyResult = () => {
+  const handleCopyResult = async () => {
     const text = `🏔️ *GUNUNGREADY - HASIL AUDIT KESIAPAN PENDAKIAN*
 Gunung Tujuan: ${targetMountain.name} (${targetMountain.elevation} mdpl)
 Skor Kesiapan: ${Math.round((auditResult.totalScore / 200) * 100)}% (Predikat: ${auditResult.grade} - ${auditResult.status})
@@ -72,7 +73,7 @@ ${auditResult.recommendations.map(r => `• ${r}`).join('\n')}
 
 _Dihasilkan secara mandiri melalui GunungReady Platform Kesiapan Pendaki Indonesia._`;
 
-    navigator.clipboard.writeText(text);
+    if (!(await copyToClipboard(text))) return;
     setCopiedNotification(true);
     setTimeout(() => setCopiedNotification(false), 3000);
   };

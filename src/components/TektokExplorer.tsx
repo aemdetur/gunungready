@@ -21,6 +21,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 import { MountainCardImage } from './MountainCardImage';
 import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
@@ -113,7 +114,7 @@ export const TektokExplorer: React.FC<TektokExplorerProps> = () => {
   // Minimum Water Needed
   const estimatedWaterLiters = (Math.ceil(totalTripHours * 0.35 * 2) / 2).toFixed(1);
 
-  const handleCopyTektokPlan = (mountain: TektokMountain) => {
+  const handleCopyTektokPlan = async (mountain: TektokMountain) => {
     const text = `⚡ *GUNUNGREADY - ITINERARY TEKTOK / ONE DAY TRIP*
 Gunung: ${mountain.name} (${mountain.elevation} mdpl)
 Wilayah: ${mountain.city} · ${mountain.region}
@@ -133,7 +134,7 @@ Jalur Terbaik: ${mountain.trailName}
 
 _Dihasilkan via Modul Tektok Jawa - GunungReady Safety Platform._`;
 
-    navigator.clipboard.writeText(text);
+    if (!(await copyToClipboard(text))) return;
     setCopiedNotification(true);
     setTimeout(() => setCopiedNotification(false), 3000);
   };
