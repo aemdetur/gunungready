@@ -12,6 +12,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 import { useData } from '../GUIDE/DataContext';
 
 export const EmergencyProtocol: React.FC = () => {
@@ -20,8 +21,8 @@ export const EmergencyProtocol: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'hypothermia' | 'ams' | 'lost' | 'contacts'>('hypothermia');
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
 
-  const handleCopyPhone = (phone: string, label: string) => {
-    navigator.clipboard.writeText(phone);
+  const handleCopyPhone = async (phone: string, label: string) => {
+    if (!(await copyToClipboard(phone))) return;
     setCopiedPhone(label);
     setTimeout(() => setCopiedPhone(null), 2500);
   };

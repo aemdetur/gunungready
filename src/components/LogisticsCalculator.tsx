@@ -10,6 +10,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 
 export const LogisticsCalculator: React.FC = () => {
   const { language, t, tr } = useLanguage();
@@ -40,7 +41,7 @@ export const LogisticsCalculator: React.FC = () => {
   const totalBoilingLiters = dailyBoilingLiters * durationDays;
   const gasCanistersNeeded = Math.max(1, Math.ceil(totalBoilingLiters / 16) + 1);
 
-  const handleCopyLogistics = () => {
+  const handleCopyLogistics = async () => {
     const text = `🥫 *GUNUNGREADY - ESTIMASI LOGISTIK & SUMBER DAYA TIM*
 Rombongan: ${teamSize} Orang · Durasi: ${durationDays} Hari (${durationDays - 1} Malam)
 Intensitas Jalur: ${trailIntensity.toUpperCase()} · Sumber Air Gunung: ${waterAvailability.toUpperCase()}
@@ -62,7 +63,7 @@ Intensitas Jalur: ${trailIntensity.toUpperCase()} · Sumber Air Gunung: ${waterA
 
 _Dihitung via GunungReady Logistics & Calorie Engine._`;
 
-    navigator.clipboard.writeText(text);
+    if (!(await copyToClipboard(text))) return;
     setCopiedNotification(true);
     setTimeout(() => setCopiedNotification(false), 3000);
   };

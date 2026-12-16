@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
+import { copyToClipboard } from '../utils/clipboard';
 
 interface GearPackerProps {
   initialMountainName?: string;
@@ -32,7 +33,9 @@ export const GearPacker: React.FC<GearPackerProps> = ({ initialMountainName }) =
   useEffect(() => {
     setItems(gearItems);
   }, [gearItems]);
-  const [userBodyWeightKg, setUserBodyWeightKg] = useState<number>(65);
+  const [bodyWeightInput, setBodyWeightInput] = useState<string>('65');
+  const parsedBodyWeight = Number(bodyWeightInput);
+  const userBodyWeightKg = parsedBodyWeight > 0 ? parsedBodyWeight : 65;
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showOnlyTeamGear, setShowOnlyTeamGear] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -146,9 +149,16 @@ export const GearPacker: React.FC<GearPackerProps> = ({ initialMountainName }) =
     setCurrentPage(1);
   }, [selectedCategory, showOnlyTeamGear]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
+
   const paginatedItems = filteredItems.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    (safePage - 1) * pageSize,
+    safePage * pageSize
   );
 
   const categories = [
@@ -161,7 +171,7 @@ export const GearPacker: React.FC<GearPackerProps> = ({ initialMountainName }) =
     { id: 'hygiene', label: 'Dokumen & Kebersihan' }
   ];
 
-  const handleCopyChecklist = () => {
+  const handleCopyChecklist = async () => {
     const packedList = items.filter(i => packedIds.has(i.id));
     const missingEssentials = items.filter(i => i.isEssential && !packedIds.has(i.id));
 
@@ -176,7 +186,11 @@ ${packedList.map(i => `[x] ${i.name} (${(i.weightGrams / 1000).toFixed(2)} kg)`)
 ${missingEssentials.length > 0 ? `⚠️ *PERINGATAN: Barang Wajib Belum Masuk Tas (${missingEssentials.length} item):*\n${missingEssentials.map(i => `[ ] ❌ ${i.name}`).join('\n')}\n` : '✅ Semua perlengkapan wajib keselamatan sudah terpacking!\n'}
 _Dihasilkan via GunungReady Outdoor Gear Management._`;
 
-    navigator.clipboard.writeText(text);
+    const ok = await copyToClipboard(text);
+    if (!ok) {
+      window.alert('Gagal menyalin checklist. Silakan coba lagi.');
+      return;
+    }
     setCopiedNotification(true);
     setTimeout(() => setCopiedNotification(false), 3000);
   };
@@ -211,8 +225,11 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
                 type="number"
                 min="40"
                 max="130"
-                value={userBodyWeightKg}
-                onChange={e => setUserBodyWeightKg(Number(e.target.value) || 60)}
+                inputMode="decimal"
+                aria-label="Berat badan pendaki dalam kilogram"
+                value={bodyWeightInput}
+                onChange={e => setBodyWeightInput(e.target.value)}
+                onBlur={() => setBodyWeightInput(String(userBodyWeightKg))}
                 className="w-32 rounded-xl border border-slate-300 bg-white px-3 py-2 text-lg font-bold text-slate-900 tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
               />
               <span className="text-xs font-semibold text-slate-500">kg</span>
@@ -479,6 +496,7 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
                     onClick={() => handleDeleteItem(item.id)}
                     className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                     title="Hapus gear kustom"
+                    aria-label={`Hapus ${item.name}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -490,7 +508,7 @@ _Dihasilkan via GunungReady Outdoor Gear Management._`;
       </div>
 
       <Pagination
-        currentPage={currentPage}
+        currentPage={safePage}
         totalItems={filteredItems.length}
         pageSize={pageSize}
         onPageChange={setCurrentPage}

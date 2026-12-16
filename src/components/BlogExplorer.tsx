@@ -4,6 +4,7 @@ import { DailySafetyTipCard } from './DailySafetyTipCard';
 import { Pagination } from './Pagination';
 import { useData } from '../GUIDE/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 import {
   BookOpen,
   Sparkles,
@@ -131,18 +132,12 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({ onSelectMountain }) 
       .slice(0, 3);
   }, [blogPosts, readingPost]);
 
-  const handleShare = (post: BlogPost, e?: React.MouseEvent) => {
+  const handleShare = async (post: BlogPost, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    try {
-      const shareUrl = `${window.location.origin}/#blog-${post.slug}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl);
-        setCopyToast('Tautan artikel disalin ke papan klip!');
-        setTimeout(() => setCopyToast(null), 2500);
-      }
-    } catch {
-      // ignore
-    }
+    const shareUrl = `${window.location.origin}/#blog-${post.slug}`;
+    const ok = await copyToClipboard(shareUrl);
+    setCopyToast(ok ? 'Tautan artikel disalin ke papan klip!' : 'Gagal menyalin tautan artikel.');
+    setTimeout(() => setCopyToast(null), 2500);
   };
 
   const getCategoryMeta = (cat: BlogCategory) => {

@@ -13,6 +13,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { copyToClipboard } from '../utils/clipboard';
 import { useData } from '../GUIDE/DataContext';
 
 interface TeamMember {
@@ -113,7 +114,7 @@ export const TripPlanner: React.FC<TripPlannerProps> = ({ initialMountain }) => 
     setMembers(prev => prev.filter(m => m.id !== id));
   };
 
-  const handleCopyExpeditionBrief = () => {
+  const handleCopyExpeditionBrief = async () => {
     const text = `📋 *GUNUNGREADY - RENCANA RESMI EKSPEDISI TIM*
 Komunitas / Tim: ${teamName}
 Gunung Tujuan: ${currentMountain.name} (${currentMountain.elevation} mdpl)
@@ -134,7 +135,7 @@ ${members.map((m, idx) => `${idx + 1}. ${m.name} [${m.role.toUpperCase()}]
 
 _Briefing tim disahkan via GunungReady Mountain Expedition Planner._`;
 
-    navigator.clipboard.writeText(text);
+    if (!(await copyToClipboard(text))) return;
     setCopiedNotification(true);
     setTimeout(() => setCopiedNotification(false), 3000);
   };
