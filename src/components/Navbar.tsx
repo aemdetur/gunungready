@@ -19,7 +19,8 @@ import {
   BookOpen,
   ShoppingBag,
   MessageSquare,
-  Megaphone
+  Megaphone,
+  Download
 } from 'lucide-react';
 import { GunungReadyLogo } from './GunungReadyLogo';
 import { CustomFeatureIcon } from './CustomFeaturePage';
@@ -63,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const core = featureRegistry.coreFeatures;
   const activeCustomFeatures = featureRegistry.customFeatures.filter((cf) => cf.enabled && cf.showInNavbar);
 
-  const isPraPendakianActive = ['audit', 'gear', 'logistics', 'planner', 'emergency'].includes(activeTab);
+  const isPraPendakianActive = ['audit', 'gear', 'logistics', 'planner', 'emergency', 'mapapps'].includes(activeTab);
 
   const praPendakianItems = [
     {
@@ -120,8 +121,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       iconColor: 'text-rose-400',
       hoverBg: 'hover:border-rose-500/40',
       activeBg: 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+    },
+    {
+      id: 'mapapps' as const,
+      num: '6',
+      title: language === 'en' ? '6. Download Maps' : '6. Unduh Maps',
+      subtitle: language === 'en' ? 'AlpineQuest, Avenza, MDPL, Gaia, AllTrails, FO Maps' : 'AlpineQuest, Avenza, MDPL, Gaia, AllTrails, FO Maps',
+      badge: language === 'en' ? '6 Apps' : '6 Aplikasi',
+      icon: Download,
+      iconColor: 'text-sky-400',
+      hoverBg: 'hover:border-sky-500/40',
+      activeBg: 'bg-sky-950/70 border-sky-500/50 text-sky-200'
     }
-  ].filter((item) => core[item.id]);
+  ].filter((item) => item.id === 'mapapps' || core[item.id]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

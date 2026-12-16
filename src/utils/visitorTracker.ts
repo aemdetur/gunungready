@@ -251,6 +251,80 @@ export function saveVisitorLogs(logs: VisitorLogEntry[]): void {
   }
 }
 
+export interface VisitorAnalyticsBackupData {
+  totalVisits: number;
+  userVisits: number;
+  todayVisits: number;
+  lastVisitDate: string;
+  logs: VisitorLogEntry[];
+}
+
+export function getVisitorBackupData(): VisitorAnalyticsBackupData {
+  let totalVisits = BASELINE_VISITS;
+  let userVisits = 1;
+  let todayVisits = 0;
+  let lastVisitDate = new Date().toISOString().split('T')[0];
+  try {
+    const rawTotal = parseInt(localStorage.getItem(STORAGE_KEY_TOTAL) || '0', 10);
+    if (rawTotal > 0) totalVisits = rawTotal;
+    const rawUser = parseInt(localStorage.getItem(STORAGE_KEY_USER_VISITS) || '0', 10);
+    if (rawUser > 0) userVisits = rawUser;
+    const rawToday = parseInt(localStorage.getItem(STORAGE_KEY_TODAY) || '0', 10);
+    if (rawToday >= 0) todayVisits = rawToday;
+    const rawDate = localStorage.getItem(STORAGE_KEY_LAST_DATE);
+    if (rawDate) lastVisitDate = rawDate;
+  } catch {}
+  return {
+    totalVisits,
+    userVisits,
+    todayVisits,
+    lastVisitDate,
+    logs: getVisitorLogs()
+  };
+}
+
+export function restoreVisitorBackupData(
+  data: Partial<VisitorAnalyticsBackupData>,
+  mode: 'replace' | 'merge' = 'replace'
+): void {
+  try {
+    if (typeof data.totalVisits === 'number' && Number.isFinite(data.totalVisits) && data.totalVisits >= 0) {
+      const currentTotal = parseInt(localStorage.getItem(STORAGE_KEY_TOTAL) || '0', 10);
+      const nextTotal = mode === 'merge' ? Math.max(currentTotal, data.totalVisits) : data.totalVisits;
+      localStorage.setItem(STORAGE_KEY_TOTAL, String(Math.floor(nextTotal)));
+    }
+    if (typeof data.userVisits === 'number' && Number.isFinite(data.userVisits) && data.userVisits >= 0) {
+      const currentUser = parseInt(localStorage.getItem(STORAGE_KEY_USER_VISITS) || '0', 10);
+      const nextUser = mode === 'merge' ? Math.max(currentUser, data.userVisits) : data.userVisits;
+      localStorage.setItem(STORAGE_KEY_USER_VISITS, String(Math.floor(nextUser)));
+    }
+    if (typeof data.todayVisits === 'number' && Number.isFinite(data.todayVisits) && data.todayVisits >= 0) {
+      const currentToday = parseInt(localStorage.getItem(STORAGE_KEY_TODAY) || '0', 10);
+      const nextToday = mode === 'merge' ? Math.max(currentToday, data.todayVisits) : data.todayVisits;
+      localStorage.setItem(STORAGE_KEY_TODAY, String(Math.floor(nextToday)));
+    }
+    if (typeof data.lastVisitDate === 'string' && data.lastVisitDate) {
+      localStorage.setItem(STORAGE_KEY_LAST_DATE, data.lastVisitDate);
+    }
+    if (Array.isArray(data.logs)) {
+      const incoming = data.logs.filter((l) => l && typeof l.ip === 'string');
+      if (mode === 'merge') {
+        const existing = getVisitorLogs();
+        const map = new Map<string, VisitorLogEntry>();
+        [...incoming, ...existing].forEach((entry) => {
+          const key = entry.id || entry.ip;
+          if (!map.has(key)) map.set(key, entry);
+        });
+        saveVisitorLogs(Array.from(map.values()));
+      } else {
+        saveVisitorLogs(incoming);
+      }
+    }
+  } catch (e) {
+    console.warn('Failed to restore visitor backup data:', e);
+  }
+}
+
 export function recordCurrentVisitorToLogs(loc: VisitorLocationInfo): VisitorLogEntry[] {
   const currentLogs = getVisitorLogs();
   const existingIndex = currentLogs.findIndex((log) => log.ip === loc.ip);

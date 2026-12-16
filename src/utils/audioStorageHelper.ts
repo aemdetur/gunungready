@@ -535,6 +535,51 @@ export function getCustomPlaylistItems(): PlaylistItem[] {
   return [];
 }
 
+export function restoreCustomPlaylistBackup(
+  items: PlaylistItem[],
+  deletedPresetIds?: string[],
+  mode: 'replace' | 'merge' = 'replace'
+): void {
+  const cleanItems = Array.isArray(items)
+    ? items.filter((item) => item && typeof item.id === 'string' && typeof item.title === 'string')
+    : [];
+
+  let nextItems: PlaylistItem[];
+  if (mode === 'merge') {
+    const existing = getCustomPlaylistItems();
+    const map = new Map<string, PlaylistItem>();
+    [...cleanItems, ...existing].forEach((item) => {
+      if (item && item.id && !map.has(item.id)) {
+        map.set(item.id, item);
+      }
+    });
+    nextItems = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } else {
+    nextItems = cleanItems;
+  }
+
+  memoryCustomPlaylist = nextItems;
+  try {
+    localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(nextItems));
+  } catch {}
+  void saveCustomPlaylistToIDB(nextItems);
+
+  if (Array.isArray(deletedPresetIds)) {
+    const cleanDeleted = deletedPresetIds.filter((id): id is string => typeof id === 'string');
+    const nextDeleted =
+      mode === 'merge'
+        ? Array.from(new Set([...Array.from(getDeletedPresetIds()), ...cleanDeleted]))
+        : Array.from(new Set(cleanDeleted));
+    memoryDeletedPresetIds = new Set(nextDeleted);
+    try {
+      localStorage.setItem(DELETED_PRESET_STORAGE_KEY, JSON.stringify(nextDeleted));
+    } catch {}
+    void saveDeletedPresetIdsToIDB(nextDeleted);
+  }
+
+  notifyPlaylistUpdated();
+}
+
 /**
  * Normalize user-supplied URL (adds https:// if protocol is omitted for web domains)
  */

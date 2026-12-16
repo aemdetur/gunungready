@@ -288,3 +288,33 @@ export function isDuplicateFeedback(email: string, feedback: string): boolean {
       item.feedback.toLowerCase() === normFeedback
   );
 }
+
+export function setVisitorFeedbackList(entries: VisitorFeedbackEntry[], mode: 'replace' | 'merge' = 'replace'): number {
+  const sanitized = Array.isArray(entries)
+    ? entries.filter((item) => item && typeof item.id === 'string' && typeof item.feedback === 'string')
+    : [];
+
+  let updated: VisitorFeedbackEntry[];
+  if (mode === 'merge') {
+    const existing = getVisitorFeedbackList();
+    const map = new Map<string, VisitorFeedbackEntry>();
+    [...sanitized, ...existing].forEach((entry) => {
+      if (entry && entry.id && !map.has(entry.id)) {
+        map.set(entry.id, entry);
+      }
+    });
+    updated = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } else {
+    updated = sanitized;
+  }
+
+  memoryCache = updated;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (err) {
+    console.warn('Could not persist restored visitor feedback:', err);
+  }
+  notifyUpdated();
+  return updated.length;
+}
+

@@ -68,6 +68,7 @@ import { AdminThemeManager } from './AdminThemeManager';
 import { AdminSocialMediaManager } from './AdminSocialMediaManager';
 import { AdminLogoManager } from './AdminLogoManager';
 import { AdminAIManager } from './AdminAIManager';
+import { AdminBackupManager } from './AdminBackupManager';
 import {
   getSocialMediaConfig,
   SOCIAL_MEDIA_UPDATED_EVENT,
@@ -1806,132 +1807,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* TAB 5: BACKUP & RESTORE */}
         {activeTab === 'backup' && (
-          <div className="space-y-6 max-w-3xl">
-            <div>
-              <h3 className="text-lg font-black text-white font-brand">Cadangan & Pemulihan Database</h3>
-              <p className="text-xs text-slate-400">
-                Ekspor data dalam format JSON untuk backup lokal, atau impor data snapshot kapan saja.
-              </p>
-            </div>
-
-            {/* Smart Sync & Anti-Overwrite Banner (User Requirement) */}
-            <div className="rounded-2xl border border-sky-500/40 bg-gradient-to-r from-sky-950/40 via-indigo-950/30 to-slate-900/90 p-5 space-y-4 shadow-xl">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 shrink-0">
-                    <ShieldCheck className="h-6 w-6 stroke-[2.2]" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-extrabold text-white text-base font-brand">
-                        Singkronisasi Pintar Anti-Overwrite (Republish Aman)
-                      </h4>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300">
-                        Aktif Melindungi Data
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                      Menjaga 100% data, foto kustom, berita blog, status buka-tutup jalur, dan pengaturan yang telah Anda ubah di Admin agar <strong>TIDAK PERNAH TERTIMPA</strong> saat pengembang melakukan develop ulang kode atau republish aplikasi.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <span className="text-slate-400 text-[11px] block">Item Dilindungi Admin</span>
-                  <span className="font-bold text-emerald-400 font-mono text-sm">
-                    {syncAudit.adminModifiedCounts.total} Item Aman
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <span className="text-slate-400 text-[11px] block">Item Baru dari Republish</span>
-                  <span className="font-bold text-sky-400 font-mono text-sm">
-                    +{syncAudit.totalNewItems} Tersedia
-                  </span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <span className="text-slate-400 text-[11px] block">Keamanan Snapshot</span>
-                  <span className="font-bold text-purple-400 font-mono text-sm">
-                    Auto Restore Point
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
-                <p className="text-[11px] text-slate-400 font-mono">
-                  Sistem otomatis mengaudit perbedaan antara kode baru dan data lokal Anda.
-                </p>
-                <button
-                  onClick={() => setIsSyncModalOpen(true)}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-xs font-brand uppercase tracking-wider shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95 shrink-0"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  <span>Buka Panel Singkronisasi Pintar</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Export Box */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
-                <div className="h-10 w-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
-                  <Download className="h-5 w-5" />
-                </div>
-                <h4 className="font-bold text-white text-sm">Unduh Snapshot Database (JSON)</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Simpan seluruh data gunung, rute tektok, katalog ransel, dan soal audit ke dalam satu file JSON lokal.
-                </p>
-                <button
-                  onClick={handleExportJson}
-                  className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Ekspor Data ke JSON</span>
-                </button>
-              </div>
-
-              {/* Import Box */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
-                <div className="h-10 w-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                  <Upload className="h-5 w-5" />
-                </div>
-                <h4 className="font-bold text-white text-sm">Pulihkan dari File JSON</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Unggah file cadangan JSON sebelumnya untuk memperbarui seluruh database aplikasi secara instan.
-                </p>
-                <label className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
-                  <Upload className="h-4 w-4" />
-                  <span>Pilih File Backup JSON</span>
-                  <input
-                    type="file"
-                    accept=".json"
-                    onChange={handleImportJson}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            </div>
-
-            {/* Factory Reset Box */}
-            <div className="rounded-2xl border border-rose-900/50 bg-rose-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-rose-400 font-bold text-sm">
-                  <AlertTriangle className="h-4 w-4" />
-                  <span>Reset Seluruh Database ke Standar Pabrik</span>
-                </div>
-                <p className="text-xs text-slate-400 max-w-xl">
-                  Tindakan ini akan mengembalikan seluruh 32 gunung, daftar tektok, checklist gear, dan soal audit ke versi bawaan awal sistem.
-                </p>
-              </div>
-              <button
-                onClick={() => setDeleteTarget({ type: 'reset-all', name: 'Seluruh Database' })}
-                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs whitespace-nowrap cursor-pointer shadow-md shrink-0"
-              >
-                Reset ke Default Pabrik
-              </button>
-            </div>
-          </div>
+          <AdminBackupManager
+            onShowToast={showToast}
+            onOpenSyncModal={() => setIsSyncModalOpen(true)}
+            onRequestFactoryReset={() => setDeleteTarget({ type: 'reset-all', name: 'Seluruh Database' })}
+            adminModifiedCount={syncAudit.adminModifiedCounts.total}
+            newCodebaseItemsCount={newCodebaseItemsCount}
+          />
         )}
 
         {/* TAB 5: BACKSOUND MUSIC */}

@@ -33,6 +33,34 @@ import {
 import { getLogoConfig, saveLogoConfig, resetLogoConfig } from '../utils/logoConfigStorage';
 import { getSocialMediaConfig, saveSocialMediaConfig, resetSocialMediaConfig } from '../utils/socialMediaStorage';
 import { getFeatureRegistry, saveFeatureRegistry, resetFeatureRegistry } from '../utils/featureFlagsStorage';
+import { loadThemeConfig, saveThemeConfig } from '../data/themeData';
+import { getVisitorBackupData, restoreVisitorBackupData } from '../utils/visitorTracker';
+import { getVisitorFeedbackList, setVisitorFeedbackList } from '../utils/visitorFeedbackStorage';
+import { getCustomPlaylistItems, getDeletedPresetIds, restoreCustomPlaylistBackup } from '../utils/audioStorageHelper';
+import { SYNC_STORAGE_KEYS } from '../utils/syncManager';
+
+export type BackupModuleKey =
+  | 'mountains'
+  | 'tektok'
+  | 'gear'
+  | 'questions'
+  | 'sponsors'
+  | 'blog'
+  | 'eshop'
+  | 'visitor'
+  | 'media'
+  | 'settings';
+
+export interface ImportBackupOptions {
+  mode?: 'replace' | 'merge';
+  modules?: BackupModuleKey[];
+}
+
+export interface BackupImportResult {
+  success: boolean;
+  restoredModules: string[];
+  error?: string;
+}
 
 export type { BacksoundConfig };
 export { DEFAULT_BACKSOUND_CONFIG };
@@ -151,8 +179,9 @@ export interface DataContextType {
   reorderHeroSlides: (slides: HeroSlideItem[]) => void;
 
   // Global Backup & Reset
-  exportAllData: () => string;
-  importAllData: (jsonStr: string) => boolean;
+  exportAllData: (selectedModules?: BackupModuleKey[]) => string;
+  importAllData: (jsonStr: string, options?: ImportBackupOptions) => boolean;
+  importBackupWithReport: (jsonStr: string, options?: ImportBackupOptions) => BackupImportResult;
   resetAllToDefault: () => void;
 
   // Codebase Smart Sync & Anti-Overwrite
@@ -1076,68 +1105,311 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // --- Global Backup, Restore & Full Synchronization ---
-  const exportAllData = (): string => {
+  const mergeById = <T extends { id: string }>(incoming: T[], existing: T[]): T[] => {
+    const map = new Map<string, T>();
+    // Incoming items take priority over existing items with same ID; existing-only items are preserved
+    incoming.forEach(item => {
+      if (item && item.id) map.set(item.id, item);
+    });
+    existing.forEach(item => {
+      if (item && item.id && !map.has(item.id)) {
+        map.set(item.id, item);
+      }
+    });
+    return Array.from(map.values());
+  };
+
+  const readAllCustomPhotosFromLocalStorage = (): Record<string, string> => {
+    const photos: Record<string, string> = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('gunungready_photo_')) {
+          const val = localStorage.getItem(key);
+          if (val && val.startsWith('data:image/')) {
+            photos[key.replace('gunungready_photo_', '')] = val;
+          }
+        }
+      }
+    } catch {}
+    return photos;
+  };
+
+  const exportAllData = (selectedModules?: BackupModuleKey[]): string => {
+    const allModules: BackupModuleKey[] = [
+      'mountains',
+      'tektok',
+      'gear',
+      'questions',
+      'sponsors',
+      'blog',
+      'eshop',
+      'visitor',
+      'media',
+      'settings'
+    ];
+    const activeSet = new Set<BackupModuleKey>(
+      selectedModules && selectedModules.length > 0 ? selectedModules : allModules
+    );
+
+    const data: Record<string, unknown> = {};
+
+    if (activeSet.has('mountains')) {
+      data.mountains = mountains;
+    }
+    if (activeSet.has('tektok')) {
+      data.tektokMountains = tektokMountains;
+    }
+    if (activeSet.has('mountains') || activeSet.has('tektok')) {
+      const customPhotos = readAllCustomPhotosFromLocalStorage();
+      if (Object.keys(customPhotos).length > 0) {
+        data.customPhotos = customPhotos;
+      }
+    }
+    if (activeSet.has('gear')) {
+      data.gearItems = gearItems;
+    }
+    if (activeSet.has('questions')) {
+      data.readinessQuestions = readinessQuestions;
+    }
+    if (activeSet.has('sponsors')) {
+      data.sponsors = sponsors;
+    }
+    if (activeSet.has('blog')) {
+      data.blogPosts = blogPosts;
+    }
+    if (activeSet.has('eshop')) {
+      data.eshopItems = eshopItems;
+      data.eshopCategories = eshopCategories;
+      data.eshopBrands = eshopBrands;
+    }
+    if (activeSet.has('visitor')) {
+      data.visitorAnalytics = getVisitorBackupData();
+      data.visitorFeedback = getVisitorFeedbackList();
+    }
+    if (activeSet.has('media')) {
+      data.heroSliderConfig = heroSliderConfig;
+      data.backsoundConfig = backsoundConfig;
+      data.customPlaylist = getCustomPlaylistItems();
+      data.deletedPresetIds = Array.from(getDeletedPresetIds());
+    }
+    if (activeSet.has('settings')) {
+      data.themeConfig = loadThemeConfig();
+      data.logoConfig = getLogoConfig();
+      data.socialMediaConfig = getSocialMediaConfig();
+      data.featureRegistry = getFeatureRegistry();
+      try {
+        data.language = localStorage.getItem('gunungready_lang') || 'id';
+      } catch {
+        data.language = 'id';
+      }
+      data.adminModifiedIds = Array.from(getAdminModifiedIds());
+    }
+
     const payload = {
       app: 'GunungReady',
       exportedAt: new Date().toISOString(),
-      version: '3.0.0',
-      data: {
-        mountains,
-        tektokMountains,
-        gearItems,
-        readinessQuestions,
-        sponsors,
-        blogPosts,
-        eshopItems,
-        eshopCategories,
-        eshopBrands,
-        heroSliderConfig,
-        backsoundConfig,
-        logoConfig: getLogoConfig(),
-        socialMediaConfig: getSocialMediaConfig(),
-        featureRegistry: getFeatureRegistry()
-      }
+      version: '4.0.0',
+      includedModules: Array.from(activeSet),
+      data
     };
     return JSON.stringify(payload, null, 2);
   };
 
-  const importAllData = (jsonStr: string): boolean => {
+  const importBackupWithReport = (
+    jsonStr: string,
+    options?: ImportBackupOptions
+  ): BackupImportResult => {
     try {
       const parsed = JSON.parse(jsonStr);
-      const data = parsed.data || parsed;
-      if (Array.isArray(data.mountains)) {
-        setMountains(deduplicateById<Mountain>(data.mountains).map(sanitizeMountainRecord));
+      const data = parsed?.data || parsed;
+      if (!data || typeof data !== 'object') {
+        return { success: false, restoredModules: [], error: 'Format file JSON tidak valid.' };
       }
-      if (Array.isArray(data.tektokMountains)) {
-        setTektokMountains(deduplicateById<TektokMountain>(data.tektokMountains));
+
+      const mode: 'replace' | 'merge' = options?.mode || 'replace';
+      const allowAll = !options?.modules || options.modules.length === 0;
+      const allowed = new Set<BackupModuleKey>(options?.modules || []);
+      const canRestore = (key: BackupModuleKey) => allowAll || allowed.has(key);
+      const restoredModules: string[] = [];
+
+      // Create automatic safety restore point before mutating data
+      try {
+        saveRestorePoint({
+          mountains,
+          tektokMountains,
+          gearItems,
+          readinessQuestions,
+          sponsors,
+          blogPosts,
+          eshopItems,
+          eshopCategories,
+          eshopBrands,
+          heroSliderConfig,
+          backsoundConfig
+        });
+      } catch {}
+
+      if (canRestore('mountains') && Array.isArray(data.mountains)) {
+        const incoming = deduplicateById<Mountain>(data.mountains).map(sanitizeMountainRecord);
+        setMountains(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        incoming.forEach(m => {
+          if (m.image && m.image.startsWith('data:')) saveCustomPhoto(m.id, m.image);
+        });
+        restoredModules.push(`Gunung Utama (${incoming.length})`);
       }
-      if (Array.isArray(data.gearItems)) setGearItems(deduplicateById<GearItem>(data.gearItems));
-      if (Array.isArray(data.readinessQuestions)) setReadinessQuestions(deduplicateById<ReadinessQuestion>(data.readinessQuestions));
-      if (Array.isArray(data.sponsors)) setSponsors(deduplicateById<Sponsor>(data.sponsors));
-      if (Array.isArray(data.blogPosts)) setBlogPosts(deduplicateById<BlogPost>(data.blogPosts));
-      if (Array.isArray(data.eshopItems)) {
-        setEshopItems(
-          deduplicateById<EShopItem>(data.eshopItems).map((it) => ({
+
+      if (canRestore('tektok') && Array.isArray(data.tektokMountains)) {
+        const incoming = deduplicateById<TektokMountain>(data.tektokMountains);
+        setTektokMountains(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        incoming.forEach(t => {
+          if (t.image && t.image.startsWith('data:')) saveCustomPhoto(t.id, t.image);
+        });
+        restoredModules.push(`Jalur Tektok (${incoming.length})`);
+      }
+
+      if ((canRestore('mountains') || canRestore('tektok')) && data.customPhotos && typeof data.customPhotos === 'object') {
+        Object.entries(data.customPhotos as Record<string, string>).forEach(([id, dataUrl]) => {
+          if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+            saveCustomPhoto(id, dataUrl);
+          }
+        });
+      }
+
+      if (canRestore('gear') && Array.isArray(data.gearItems)) {
+        const incoming = deduplicateById<GearItem>(data.gearItems);
+        setGearItems(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        restoredModules.push(`Ransel & Alat (${incoming.length})`);
+      }
+
+      if (canRestore('questions') && Array.isArray(data.readinessQuestions)) {
+        const incoming = deduplicateById<ReadinessQuestion>(data.readinessQuestions);
+        setReadinessQuestions(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        restoredModules.push(`Soal Audit (${incoming.length})`);
+      }
+
+      if (canRestore('sponsors') && Array.isArray(data.sponsors)) {
+        const incoming = deduplicateById<Sponsor>(data.sponsors);
+        setSponsors(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        restoredModules.push(`Sponsor (${incoming.length})`);
+      }
+
+      if (canRestore('blog') && Array.isArray(data.blogPosts)) {
+        const incoming = deduplicateById<BlogPost>(data.blogPosts);
+        setBlogPosts(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+        restoredModules.push(`Blog & Berita (${incoming.length})`);
+      }
+
+      if (canRestore('eshop')) {
+        let eshopTouched = false;
+        if (Array.isArray(data.eshopItems)) {
+          const incoming = deduplicateById<EShopItem>(data.eshopItems).map((it) => ({
             ...it,
             images: Array.isArray(it.images) && it.images.length > 0 ? it.images : it.image ? [it.image] : []
-          }))
-        );
+          }));
+          setEshopItems(prev => (mode === 'merge' ? mergeById(incoming, prev) : incoming));
+          eshopTouched = true;
+          restoredModules.push(`Produk eShop (${incoming.length})`);
+        }
+        if (Array.isArray(data.eshopCategories)) {
+          const incomingCats = deduplicateById<EShopCategoryItem>(data.eshopCategories);
+          setEshopCategories(prev => (mode === 'merge' ? mergeById(incomingCats, prev) : incomingCats));
+          eshopTouched = true;
+        }
+        if (Array.isArray(data.eshopBrands)) {
+          const incomingBrands = data.eshopBrands.filter((b: unknown): b is string => typeof b === 'string');
+          setEshopBrands(prev => {
+            if (mode === 'merge') {
+              return Array.from(new Set([...prev, ...incomingBrands]));
+            }
+            return incomingBrands;
+          });
+          eshopTouched = true;
+        }
+        if (eshopTouched && !Array.isArray(data.eshopItems)) {
+          restoredModules.push('Kategori/Brand eShop');
+        }
       }
-      if (Array.isArray(data.eshopCategories)) setEshopCategories(deduplicateById<EShopCategoryItem>(data.eshopCategories));
-      if (Array.isArray(data.eshopBrands)) setEshopBrands(data.eshopBrands);
-      if (data.heroSliderConfig && Array.isArray(data.heroSliderConfig.slides)) {
-        setHeroSliderConfig(data.heroSliderConfig);
-        saveHeroSliderConfig(data.heroSliderConfig);
+
+      if (canRestore('visitor')) {
+        if (data.visitorAnalytics && typeof data.visitorAnalytics === 'object') {
+          restoreVisitorBackupData(data.visitorAnalytics, mode);
+          const logCount = Array.isArray(data.visitorAnalytics.logs) ? data.visitorAnalytics.logs.length : 0;
+          restoredModules.push(`Log Visitor (${logCount})`);
+        }
+        if (Array.isArray(data.visitorFeedback)) {
+          const count = setVisitorFeedbackList(data.visitorFeedback, mode);
+          restoredModules.push(`Buku Tamu (${count})`);
+        }
       }
-      if (data.backsoundConfig) setBacksoundConfig({ ...DEFAULT_BACKSOUND_CONFIG, ...data.backsoundConfig });
-      if (data.logoConfig) saveLogoConfig(data.logoConfig);
-      if (data.socialMediaConfig) saveSocialMediaConfig(data.socialMediaConfig);
-      if (data.featureRegistry) saveFeatureRegistry(data.featureRegistry);
-      return true;
+
+      if (canRestore('media')) {
+        if (data.heroSliderConfig && Array.isArray(data.heroSliderConfig.slides)) {
+          setHeroSliderConfig(data.heroSliderConfig);
+          saveHeroSliderConfig(data.heroSliderConfig);
+          restoredModules.push(`Slider Hero (${data.heroSliderConfig.slides.length})`);
+        }
+        if (data.backsoundConfig && typeof data.backsoundConfig === 'object') {
+          setBacksoundConfig({ ...DEFAULT_BACKSOUND_CONFIG, ...data.backsoundConfig });
+          restoredModules.push('Backsound');
+        }
+        if (Array.isArray(data.customPlaylist)) {
+          restoreCustomPlaylistBackup(
+            data.customPlaylist,
+            Array.isArray(data.deletedPresetIds) ? data.deletedPresetIds : undefined,
+            mode
+          );
+          restoredModules.push(`Playlist (${data.customPlaylist.length})`);
+        }
+      }
+
+      if (canRestore('settings')) {
+        if (data.themeConfig && typeof data.themeConfig === 'object') {
+          saveThemeConfig(data.themeConfig);
+          restoredModules.push('Tema & Font');
+        }
+        if (data.logoConfig && typeof data.logoConfig === 'object') {
+          saveLogoConfig(data.logoConfig);
+          restoredModules.push('Logo & Efek');
+        }
+        if (data.socialMediaConfig && typeof data.socialMediaConfig === 'object') {
+          saveSocialMediaConfig(data.socialMediaConfig);
+          restoredModules.push('Sosial Media');
+        }
+        if (data.featureRegistry && typeof data.featureRegistry === 'object') {
+          saveFeatureRegistry(data.featureRegistry);
+          restoredModules.push('Fitur AI');
+        }
+        if (typeof data.language === 'string' && (data.language === 'id' || data.language === 'en')) {
+          try {
+            localStorage.setItem('gunungready_lang', data.language);
+          } catch {}
+        }
+        if (Array.isArray(data.adminModifiedIds)) {
+          try {
+            const incomingIds = data.adminModifiedIds.filter((id: unknown): id is string => typeof id === 'string');
+            const nextIds =
+              mode === 'merge'
+                ? Array.from(new Set([...Array.from(getAdminModifiedIds()), ...incomingIds]))
+                : Array.from(new Set(incomingIds));
+            localStorage.setItem(SYNC_STORAGE_KEYS.ADMIN_MODIFIED_IDS, JSON.stringify(nextIds));
+          } catch {}
+        }
+      }
+
+      return { success: true, restoredModules };
     } catch (e) {
       console.error('Import failed:', e);
-      return false;
+      return {
+        success: false,
+        restoredModules: [],
+        error: 'Gagal membaca file JSON. Pastikan file berasal dari cadangan GunungReady.'
+      };
     }
+  };
+
+  const importAllData = (jsonStr: string, options?: ImportBackupOptions): boolean => {
+    return importBackupWithReport(jsonStr, options).success;
   };
 
   const resetAllToDefault = () => {
@@ -1310,6 +1582,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         exportAllData,
         importAllData,
+        importBackupWithReport,
         resetAllToDefault,
 
         syncWithCodebase,

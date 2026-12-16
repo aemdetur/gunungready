@@ -54,6 +54,9 @@ const VisitorFeedbackSection = lazy(() =>
 const CustomFeaturePage = lazy(() =>
   import('./components/CustomFeaturePage').then((m) => ({ default: m.CustomFeaturePage }))
 );
+const MapAppsExplorer = lazy(() =>
+  import('./components/MapAppsExplorer').then((m) => ({ default: m.MapAppsExplorer }))
+);
 
 function SectionLoader() {
   return (
@@ -256,6 +259,8 @@ function MainApp() {
               {activeTab === 'visitor' && featureRegistry.coreFeatures.visitor && (
                 <VisitorFeedbackSection />
               )}
+
+              {activeTab === 'mapapps' && <MapAppsExplorer />}
 
               {activeTab.startsWith('custom:') && (() => {
                 const cfId = activeTab.slice('custom:'.length);
